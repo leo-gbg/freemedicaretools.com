@@ -1,4 +1,11 @@
+import {
+  documentSecurityHeaders,
+  pdfSecurityHeaderOverrides,
+} from "./src/lib/security-headers.mjs";
+
 /** @type {import('next').NextConfig} */
+
+const isDev = process.env.NODE_ENV !== "production";
 
 /**
  * Short paths that do not match a real route.
@@ -32,6 +39,7 @@ function shortRedirects() {
 }
 
 const nextConfig = {
+  poweredByHeader: false,
   // Next's automatic slash redirect runs before redirects() and would send
   // /worksheet/ to /worksheet before the short link can match. Turn that off,
   // match the short links (with and without a slash) first, then strip a
@@ -63,8 +71,17 @@ const nextConfig = {
   async headers() {
     const unlisted = { key: "X-Robots-Tag", value: "noindex, nofollow" };
     return [
+      // Applies to pages, Next assets, and public files Next itself serves.
+      // A later rule for the same header key replaces the earlier value.
+      {
+        source: "/:path*",
+        headers: documentSecurityHeaders({ dev: isDev }),
+      },
+      {
+        source: "/classes/medicare101-v6.pdf",
+        headers: pdfSecurityHeaderOverrides(),
+      },
       { source: "/classes/slides", headers: [unlisted] },
-      { source: "/classes/medicare101-v6.pdf", headers: [unlisted] },
     ];
   },
 };
