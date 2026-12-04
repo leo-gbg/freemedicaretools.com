@@ -8,7 +8,6 @@ describe("upcomingClasses", () => {
     assert.deepEqual(
       listed.map((session) => session.date),
       [
-        "2026-12-05",
         "2027-01-09",
         "2027-03-06",
         "2027-05-01",
@@ -18,22 +17,27 @@ describe("upcomingClasses", () => {
     );
   });
 
-  it("does not schedule the removed October 17, October 31, November 7, or November 21 classes", () => {
+  it("does not schedule the removed October 17, October 31, November 7, November 21, or December 5 classes", () => {
     const dates = CLASSES.map((session) => session.date);
     assert.equal(dates.includes("2026-10-17"), false);
     assert.equal(dates.includes("2026-10-31"), false);
     assert.equal(dates.includes("2026-11-07"), false);
     assert.equal(dates.includes("2026-11-21"), false);
+    assert.equal(dates.includes("2026-12-05"), false);
+    assert.equal(
+      CLASSES.some((session) => session.rsvpUrl === "https://fantastical.app/i/NrlzqH7xMqHwFyb"),
+      false,
+    );
   });
 
-  it("lists December 5 first after the November 21 class is removed", () => {
-    // 2026-11-21 23:30 UTC is 2026-11-21 3:30 PM PST, during the removed class.
-    const listed = upcomingClasses(new Date("2026-11-21T23:30:00Z"));
-    assert.equal(pacificDateString(new Date("2026-11-21T23:30:00Z")), "2026-11-21");
-    assert.equal(listed.some((session) => session.date === "2026-11-21"), false);
-    assert.equal(listed[0]?.date, "2026-12-05");
-    assert.equal(formatClassWhen(listed[0]!).dateLabel, "Saturday, December 5, 2026");
-    assert.equal(formatClassWhen(listed[0]!).timeLabel, "3:00–4:00 PM PT");
+  it("lists January 9 first after the December 5 class is removed", () => {
+    // 2026-12-05 23:30 UTC is 2026-12-05 3:30 PM PST, during the removed class.
+    const listed = upcomingClasses(new Date("2026-12-05T23:30:00Z"));
+    assert.equal(pacificDateString(new Date("2026-12-05T23:30:00Z")), "2026-12-05");
+    assert.equal(listed.some((session) => session.date === "2026-12-05"), false);
+    assert.equal(listed[0]?.date, "2027-01-09");
+    assert.equal(formatClassWhen(listed[0]!).dateLabel, "Saturday, January 9, 2027");
+    assert.equal(formatClassWhen(listed[0]!).timeLabel, "2:00–3:00 PM PT");
   });
 
   it("keeps a class on its Pacific date, including late that evening", () => {
@@ -45,24 +49,28 @@ describe("upcomingClasses", () => {
   });
 
   it("hides a class once the Pacific date has passed", () => {
-    // 2026-12-06 08:00 UTC is 2026-12-06 12:00 AM PST, the day after December 5.
-    const listed = upcomingClasses(new Date("2026-12-06T08:00:00Z"));
-    assert.equal(pacificDateString(new Date("2026-12-06T08:00:00Z")), "2026-12-06");
+    // 2027-01-10 08:00 UTC is 2027-01-10 12:00 AM PST, the day after January 9.
+    const listed = upcomingClasses(new Date("2027-01-10T08:00:00Z"));
+    assert.equal(pacificDateString(new Date("2027-01-10T08:00:00Z")), "2027-01-10");
+    assert.equal(listed.some((session) => session.date === "2027-01-09"), false);
     assert.equal(listed.some((session) => session.date === "2026-12-05"), false);
-    assert.equal(listed.some((session) => session.date === "2026-11-21"), false);
-    assert.equal(listed[0]?.date, "2027-01-09");
+    assert.equal(listed[0]?.date, "2027-03-06");
   });
 
   it("uses Pacific standard time after the November clock change", () => {
     // 2026-11-08 07:30 UTC is still 2026-11-07 11:30 PM PST.
     assert.equal(pacificDateString(new Date("2026-11-08T07:30:00Z")), "2026-11-07");
-    assert.equal(upcomingClasses(new Date("2026-11-08T07:30:00Z"))[0]?.date, "2026-12-05");
+    assert.equal(upcomingClasses(new Date("2026-11-08T07:30:00Z"))[0]?.date, "2027-01-09");
     assert.equal(
       upcomingClasses(new Date("2026-11-08T07:30:00Z")).some((session) => session.date === "2026-11-07"),
       false,
     );
     assert.equal(
       upcomingClasses(new Date("2026-11-08T07:30:00Z")).some((session) => session.date === "2026-11-21"),
+      false,
+    );
+    assert.equal(
+      upcomingClasses(new Date("2026-11-08T07:30:00Z")).some((session) => session.date === "2026-12-05"),
       false,
     );
     // 2026-11-08 08:00 UTC is 2026-11-08 12:00 AM PST.
@@ -73,6 +81,10 @@ describe("upcomingClasses", () => {
     );
     assert.equal(
       upcomingClasses(new Date("2026-11-08T08:00:00Z")).some((session) => session.date === "2026-11-21"),
+      false,
+    );
+    assert.equal(
+      upcomingClasses(new Date("2026-11-08T08:00:00Z")).some((session) => session.date === "2026-12-05"),
       false,
     );
   });
@@ -89,7 +101,7 @@ describe("upcomingClasses", () => {
     ]);
     assert.deepEqual(
       listed.map((session) => session.date),
-      ["2026-12-05", "2027-01-09"],
+      ["2027-01-09", "2027-03-06"],
     );
   });
 });
@@ -97,9 +109,9 @@ describe("upcomingClasses", () => {
 describe("formatClassWhen", () => {
   it("formats afternoon and morning Pacific times", () => {
     assert.deepEqual(formatClassWhen(CLASSES[0]), {
-      id: "2026-12-05-1500",
-      dateLabel: "Saturday, December 5, 2026",
-      timeLabel: "3:00–4:00 PM PT",
+      id: "2027-01-09-1400",
+      dateLabel: "Saturday, January 9, 2027",
+      timeLabel: "2:00–3:00 PM PT",
     });
     assert.equal(
       formatClassWhen({
@@ -110,14 +122,18 @@ describe("formatClassWhen", () => {
       }).timeLabel,
       "9:00–10:00 AM PT",
     );
-    assert.equal(formatClassWhen(CLASSES[0]).dateLabel, "Saturday, December 5, 2026");
+    assert.equal(formatClassWhen(CLASSES[0]).dateLabel, "Saturday, January 9, 2027");
     const byDate = Object.fromEntries(CLASSES.map((session) => [session.date, session]));
     assert.equal(formatClassWhen(byDate["2027-01-09"]).timeLabel, "2:00–3:00 PM PT");
+    assert.equal(byDate["2027-01-09"].rsvpUrl, "https://fantastical.app/i/VWNm2XcRNQHdFvt");
     assert.equal(formatClassWhen(byDate["2027-03-06"]).dateLabel, "Saturday, March 6, 2027");
     assert.equal(formatClassWhen(byDate["2027-03-06"]).timeLabel, "2:00–3:00 PM PT");
+    assert.equal(byDate["2027-03-06"].rsvpUrl, "https://fantastical.app/i/sUmoQqGN1sHBFZ6");
     assert.equal(formatClassWhen(byDate["2027-05-01"]).timeLabel, "3:30–4:30 PM PT");
+    assert.equal(byDate["2027-05-01"].rsvpUrl, "https://fantastical.app/i/VAFV6WH51xHiFMY");
     assert.equal(formatClassWhen(byDate["2027-07-03"]).dateLabel, "Saturday, July 3, 2027");
     assert.equal(formatClassWhen(byDate["2027-07-03"]).timeLabel, "3:00–4:00 PM PT");
+    assert.equal(byDate["2027-07-03"].rsvpUrl, "https://fantastical.app/i/ECK9K7K21AHGF2q");
     assert.equal(formatClassWhen(byDate["2027-09-04"]).dateLabel, "Saturday, September 4, 2027");
     assert.equal(formatClassWhen(byDate["2027-09-04"]).timeLabel, "2:00–3:00 PM PT");
     assert.equal(byDate["2027-09-04"].rsvpUrl, "https://fantastical.app/i/NRZR5GKh1hHJFz7");
