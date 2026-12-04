@@ -70,7 +70,8 @@ describe("restoreWorksheet", () => {
     assert.equal("preferredHospital" in data, false);
     assert.equal("tobaccoUse" in data, false);
     assert.equal("caregiverName" in data, false);
-    assert.equal(data.preferredPharmacy, "");
+    assert.equal("preferredPharmacy" in data, false);
+    assert.equal("currentCoverage" in data, false);
   });
 
   it("keeps at least one prescription and one provider row", () => {
@@ -93,6 +94,8 @@ describe("restoreWorksheet", () => {
     const hidden = restoreWorksheet({
       hasMedicare: false,
       hasMedicaid: null,
+      partAEffective: "2024-01-01",
+      partBEffective: "2024-02-01",
       mbi: SAMPLE_MBI,
       medicaidId: "CA-123",
       gender: "Female",
@@ -100,15 +103,21 @@ describe("restoreWorksheet", () => {
     assert.equal(hidden.mbi, "");
     assert.equal(hidden.medicaidId, "");
     assert.equal(hidden.gender, "");
+    assert.equal(hidden.partAEffective, "");
+    assert.equal(hidden.partBEffective, "");
 
     const medicareOnly = restoreWorksheet({
       hasMedicare: true,
       hasMedicaid: false,
+      partAEffective: "2024-01-01",
+      partBEffective: "2024-02-01",
       mbi: SAMPLE_MBI,
       medicaidId: "CA-123",
       gender: "Male",
     });
     assert.equal(medicareOnly.mbi, SAMPLE_MBI);
+    assert.equal(medicareOnly.partAEffective, "2024-01-01");
+    assert.equal(medicareOnly.partBEffective, "2024-02-01");
     assert.equal(medicareOnly.medicaidId, "");
     assert.equal(medicareOnly.gender, "Male");
 
@@ -131,6 +140,8 @@ describe("applyBenefitVisibility", () => {
       ...emptyWorksheet(),
       hasMedicare: null,
       hasMedicaid: false,
+      partAEffective: "2024-01-01",
+      partBEffective: "2024-02-01",
       mbi: SAMPLE_MBI,
       medicaidId: "CA-123",
       gender: "Female",
@@ -138,6 +149,8 @@ describe("applyBenefitVisibility", () => {
     assert.equal(data.mbi, "");
     assert.equal(data.medicaidId, "");
     assert.equal(data.gender, "");
+    assert.equal(data.partAEffective, "");
+    assert.equal(data.partBEffective, "");
   });
 });
 
@@ -167,7 +180,6 @@ describe("worksheetToPlainText", () => {
       lastName: "Sample",
       partAEffective: "2024-01-01",
       partBEffective: "2024-01-01",
-      preferredPharmacy: "River City Pharmacy, 100 Main St",
       hasMedicare: false,
       hasMedicaid: false,
       hasSsi: true,
@@ -180,15 +192,16 @@ describe("worksheetToPlainText", () => {
     assert.match(text, /First name: Jordan/);
     assert.match(text, /Last name: Sample/);
     assert.match(text, /YOUR BENEFITS/);
-    assert.match(text, /Part A effective: 2024-01-01/);
-    assert.match(text, /Part B effective: 2024-01-01/);
-    assert.match(text, /Preferred pharmacy and address: River City Pharmacy, 100 Main St/);
     assert.match(text, /SSI: Yes/);
     assert.match(text, /Medicare Savings Program: No/);
     assert.match(text, /Extra Help: Yes/);
+    assert.equal(text.includes("2024-01-01"), false);
+    assert.equal(text.includes("Part A"), false);
     assert.equal(text.includes(SAMPLE_MBI), false);
     assert.equal(text.includes("CA-123"), false);
-    assert.equal(text.includes("Gender:"), false);
+    assert.equal(text.includes("Gender"), false);
+    assert.equal(text.includes("Preferred pharmacy"), false);
+    assert.equal(text.includes("Current coverage"), false);
     assert.equal(text.includes("Preferred hospital"), false);
     assert.equal(text.includes("Tobacco"), false);
     assert.equal(text.includes("Caregiver"), false);
@@ -196,18 +209,40 @@ describe("worksheetToPlainText", () => {
     assert.equal(text.includes("?"), false);
   });
 
-  it("includes identifiers only after a yes", () => {
+  it("nests follow-ups under a yes and puts gender with Medicare when both are yes", () => {
     const text = worksheetToPlainText({
       ...emptyWorksheet(),
       hasMedicare: true,
       hasMedicaid: true,
+      partAEffective: "2024-04-01",
+      partBEffective: "2024-05-01",
       mbi: SAMPLE_MBI,
       medicaidId: "CA-123",
       gender: "Female",
     });
-    assert.match(text, new RegExp(`MBI: ${SAMPLE_MBI}`));
-    assert.match(text, /Medicaid ID: CA-123/);
-    assert.match(text, /Gender: Female/);
+    const medicareAt = text.indexOf("Medicare: Yes");
+    const genderAt = text.indexOf("Gender (if yes to Medicare or Medicaid): Female");
+    const medicaidAt = text.indexOf("Medicaid: Yes");
+    assert.match(text, /Part A effective \(if yes\): 2024-04-01/);
+    assert.match(text, /Part B effective \(if yes\): 2024-05-01/);
+    assert.match(text, new RegExp(`MBI \\(if yes\\): ${SAMPLE_MBI}`));
+    assert.match(text, /Medicaid ID \(if yes\): CA-123/);
+    assert.ok(medicareAt >= 0 && genderAt > medicareAt && genderAt < medicaidAt);
+    assert.equal(text.split("Gender").length - 1, 1);
+  });
+
+  it("puts gender under Medicaid when only Medicaid is yes", () => {
+    const text = worksheetToPlainText({
+      ...emptyWorksheet(),
+      hasMedicare: false,
+      hasMedicaid: true,
+      gender: "Male",
+      medicaidId: "CA-123",
+    });
+    const medicaidAt = text.indexOf("Medicaid: Yes");
+    const genderAt = text.indexOf("Gender (if yes to Medicare or Medicaid): Male");
+    assert.ok(medicaidAt >= 0 && genderAt > medicaidAt);
+    assert.equal(text.includes("Part A"), false);
   });
 });
 

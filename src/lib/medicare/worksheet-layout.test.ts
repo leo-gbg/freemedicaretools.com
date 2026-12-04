@@ -17,6 +17,12 @@ describe("worksheetTier", () => {
   it("never drops entries below 14px", () => {
     for (let n = 0; n <= 15; n += 1) assert.ok(worksheetTier(n).entryPx >= 14);
   });
+
+  it("keeps a short handwriting gap on every row", () => {
+    assert.equal(worksheetTier(0).rowPadPx, 8);
+    assert.equal(worksheetTier(8).rowPadPx, 5);
+    assert.equal(worksheetTier(12).rowPadPx, 3);
+  });
 });
 
 describe("worksheetLayout", () => {

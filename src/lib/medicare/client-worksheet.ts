@@ -43,11 +43,11 @@ export type ClientWorksheet = {
   dateOfBirth: string;
   /** Plan-affecting context */
   county: string;
+  /** Shown and saved only when hasMedicare is yes. */
   partAEffective: string;
+  /** Shown and saved only when hasMedicare is yes. */
   partBEffective: string;
-  currentCoverage: string;
   otherCoverageNotes: string;
-  preferredPharmacy: string;
   hasMedicare: boolean | null;
   hasMedicaid: boolean | null;
   hasVaBenefits: boolean | null;
@@ -115,9 +115,7 @@ export function emptyWorksheet(): ClientWorksheet {
     county: "",
     partAEffective: "",
     partBEffective: "",
-    currentCoverage: "",
     otherCoverageNotes: "",
-    preferredPharmacy: "",
     hasMedicare: null,
     hasMedicaid: null,
     hasVaBenefits: null,
@@ -153,15 +151,17 @@ export function splitLegalName(fullName: string): { firstName: string; lastName:
   };
 }
 
-/** Drop identifier fields the person has not said yes to, so they are not saved or printed. */
+/** Drop follow-up fields the person has not said yes to, so they are not saved. */
 export function applyBenefitVisibility(data: ClientWorksheet): ClientWorksheet {
-  const showMbi = data.hasMedicare === true;
-  const showMedicaidId = data.hasMedicaid === true;
-  const showGender = showMbi || showMedicaidId;
+  const showMedicare = data.hasMedicare === true;
+  const showMedicaid = data.hasMedicaid === true;
+  const showGender = showMedicare || showMedicaid;
   return {
     ...data,
-    mbi: showMbi ? data.mbi : "",
-    medicaidId: showMedicaidId ? data.medicaidId : "",
+    partAEffective: showMedicare ? data.partAEffective : "",
+    partBEffective: showMedicare ? data.partBEffective : "",
+    mbi: showMedicare ? data.mbi : "",
+    medicaidId: showMedicaid ? data.medicaidId : "",
     gender: showGender ? data.gender : "",
   };
 }
@@ -230,22 +230,10 @@ export function isWorksheetBlank(data: ClientWorksheet): boolean {
   return fieldsBlank && rxBlank && providersBlank;
 }
 
-export const CURRENT_COVERAGE_OPTIONS = [
-  "Not on Medicare yet",
-  "Original Medicare only",
-  "Original Medicare + Medigap",
-  "Medicare Advantage (Part C)",
-  "Employer / retiree coverage",
-  "COBRA",
-  "Medicaid / dual eligible",
-  "VA / TriCare",
-  "Other / not sure",
-] as const;
-
 /**
  * Local plain-text summary for a printout the person keeps.
  * Do not place this string in a mailto URL, email body, or query string.
- * Identifier lines are omitted unless that benefit was answered yes.
+ * Follow-up lines are omitted unless that benefit was answered yes.
  */
 export function worksheetToPlainText(data: ClientWorksheet): string {
   const clean = applyBenefitVisibility(data);
@@ -267,28 +255,29 @@ export function worksheetToPlainText(data: ClientWorksheet): string {
     `County: ${clean.county || "—"}`,
     "",
     "— YOUR BENEFITS —",
-    `Part A effective: ${clean.partAEffective || "—"}`,
-    `Part B effective: ${clean.partBEffective || "—"}`,
-    `Current coverage: ${clean.currentCoverage || "—"}`,
-    `Other coverage notes: ${clean.otherCoverageNotes || "—"}`,
-    `Preferred pharmacy and address: ${clean.preferredPharmacy || "—"}`,
     `Medicare: ${yn(clean.hasMedicare)}`,
-    `Medicaid: ${yn(clean.hasMedicaid)}`,
+  ];
+
+  if (clean.hasMedicare === true) {
+    lines.push(`  Part A effective (if yes): ${clean.partAEffective || "—"}`);
+    lines.push(`  Part B effective (if yes): ${clean.partBEffective || "—"}`);
+    lines.push(`  MBI (if yes): ${clean.mbi.trim() || "—"}`);
+    lines.push(`  Gender (if yes to Medicare or Medicaid): ${clean.gender.trim() || "—"}`);
+  }
+  lines.push(`Medicaid: ${yn(clean.hasMedicaid)}`);
+  if (clean.hasMedicaid === true) {
+    lines.push(`  Medicaid ID (if yes): ${clean.medicaidId.trim() || "—"}`);
+    if (clean.hasMedicare !== true) {
+      lines.push(`  Gender (if yes to Medicare or Medicaid): ${clean.gender.trim() || "—"}`);
+    }
+  }
+  lines.push(
     `VA benefits: ${yn(clean.hasVaBenefits)}`,
     `SSI: ${yn(clean.hasSsi)}`,
     `Medicare Savings Program: ${yn(clean.hasMsp)}`,
     `Extra Help: ${yn(clean.hasExtraHelp)}`,
-  ];
-
-  if (clean.hasMedicare === true) {
-    lines.push(`MBI: ${clean.mbi.trim() || "—"}`);
-  }
-  if (clean.hasMedicaid === true) {
-    lines.push(`Medicaid ID: ${clean.medicaidId.trim() || "—"}`);
-  }
-  if (clean.hasMedicare === true || clean.hasMedicaid === true) {
-    lines.push(`Gender: ${clean.gender.trim() || "—"}`);
-  }
+    `Other coverage notes: ${clean.otherCoverageNotes || "—"}`,
+  );
 
   lines.push("", "— PRESCRIPTIONS —");
 

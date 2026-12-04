@@ -178,7 +178,11 @@ function PageOne({
       </p>
 
       <div className="mt-2 grid grid-cols-4 gap-2">
-        <Summary label="Coverage now" value={data.currentCoverage || "—"} detail={data.otherCoverageNotes} />
+        <Summary
+          label="Medicare"
+          value={data.hasMedicare === true ? "Yes" : data.hasMedicare === false ? "No" : "—"}
+          detail={data.otherCoverageNotes}
+        />
         <Summary
           label="Location"
           value={data.zip || "—"}
@@ -204,24 +208,26 @@ function PageOne({
       </Section>
 
       <Section n={2} title="Your benefits" note="For your records">
-        <ul className="grid grid-cols-3 gap-x-3 gap-y-1 text-[11px] leading-snug">
-          <YesNo label="Do you currently have Medicare?" value={data.hasMedicare} />
-          <YesNo label="Do you currently have Medicaid?" value={data.hasMedicaid} />
-          <YesNo label="Do you have VA benefits?" value={data.hasVaBenefits} />
-          <YesNo label="Supplemental Security Income (SSI)?" value={data.hasSsi} />
-          <YesNo label="Medicare Savings Program (MSP)?" value={data.hasMsp} />
-          <YesNo label="Extra Help from Social Security?" value={data.hasExtraHelp} />
-        </ul>
-        <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-0.5 text-[13px]">
-          <Field label="Part A effective date" value={data.partAEffective} />
-          <Field label="Part B effective date" value={data.partBEffective} />
-          <Field label="Current coverage" value={data.currentCoverage} />
-          <Field label="Gender (if yes to Medicare or Medicaid)" value={data.gender} />
-          <Field label="Preferred pharmacy and address" value={data.preferredPharmacy} wide />
+        <div className="space-y-1.5">
+          <PaperQuestion label="Do you currently have Medicare?" value={data.hasMedicare}>
+            <div className="grid grid-cols-2 gap-x-6 gap-y-0.5">
+              <Field label="Part A effective date (if yes)" value={data.partAEffective} />
+              <Field label="Part B effective date (if yes)" value={data.partBEffective} />
+              <Field label="MBI (if yes)" value={data.mbi} />
+              <Field label="Gender (if yes to Medicare or Medicaid)" value={data.gender} />
+            </div>
+          </PaperQuestion>
+          <PaperQuestion label="Do you currently have Medicaid?" value={data.hasMedicaid}>
+            <Field label="Medicaid ID (if yes)" value={data.medicaidId} />
+          </PaperQuestion>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-1 pt-1">
+            <PaperQuestion label="Do you have VA benefits?" value={data.hasVaBenefits} />
+            <PaperQuestion label="Supplemental Security Income (SSI)?" value={data.hasSsi} />
+            <PaperQuestion label="Medicare Savings Program (MSP)?" value={data.hasMsp} />
+            <PaperQuestion label="Extra Help from Social Security?" value={data.hasExtraHelp} />
+          </div>
           <Field label="Coverage notes" value={data.otherCoverageNotes} wide />
-          <Field label="MBI (if yes to Medicare)" value={data.mbi} />
-          <Field label="Medicaid ID (if yes to Medicaid)" value={data.medicaidId} />
-        </dl>
+        </div>
       </Section>
 
       <div className="mt-2 shrink-0 border-t border-[var(--brand-ink)] pt-1.5">
@@ -281,7 +287,7 @@ function PageTwo({
     <article className={sheetClass}>
       <SheetHeader prepared={prepared} page={2} pageCount={pageCount} />
 
-      <section className="mt-3 shrink-0">
+      <section className="mt-2 shrink-0">
         <SectionHeading
           n={3}
           title="Prescriptions"
@@ -290,7 +296,7 @@ function PageTwo({
         <RxTable rows={rxs} tier={tier} blank={tier.blankRxRow || rxs.length === 0} />
       </section>
 
-      <section className="mt-4 shrink-0">
+      <section className="mt-3 shrink-0">
         <SectionHeading
           n={4}
           title="Doctors & specialists"
@@ -299,12 +305,12 @@ function PageTwo({
         <DocTable rows={docs} tier={tier} blank={tier.blankDocRow || docs.length === 0} />
       </section>
 
-      <section className="mt-4 shrink-0">
+      <section className="mt-3 shrink-0">
         <SectionHeading n={5} title="Notes" />
         <p className="mt-1 max-h-[0.95in] overflow-hidden text-[13px] leading-snug whitespace-pre-wrap">
           {data.notesForAgent.trim() || " "}
         </p>
-        {tier.noteLine && <div className="mt-6 border-b border-[var(--brand-line)]" />}
+        {tier.noteLine && <div className="mt-4 border-b border-[var(--brand-line)]" />}
       </section>
 
       <footer className="mt-auto shrink-0 border-t border-[var(--brand-line)] pt-2 text-[10px] leading-snug text-[var(--brand-text-3)]">
@@ -549,14 +555,27 @@ function Field({ label, value, wide }: { label: string; value: string; wide?: bo
   );
 }
 
-function YesNo({ label, value }: { label: string; value: boolean | null }) {
+function PaperQuestion({
+  label,
+  value,
+  children,
+}: {
+  label: string;
+  value: boolean | null;
+  children?: React.ReactNode;
+}) {
   return (
-    <li>
-      <p>{label}</p>
-      <p className="mt-0.5 flex gap-2">
-        <span>Yes {value === true ? "☑" : "☐"}</span>
-        <span>No {value === false ? "☑" : "☐"}</span>
-      </p>
-    </li>
+    <div>
+      <div className="flex items-baseline justify-between gap-3 text-[12px] leading-snug">
+        <p>{label}</p>
+        <p className="shrink-0 whitespace-nowrap">
+          <span>Yes {value === true ? "☑" : "☐"}</span>
+          <span className="ml-2">No {value === false ? "☑" : "☐"}</span>
+        </p>
+      </div>
+      {children ? (
+        <div className="mt-0.5 ml-3 border-l border-[var(--brand-line)] pl-3">{children}</div>
+      ) : null}
+    </div>
   );
 }

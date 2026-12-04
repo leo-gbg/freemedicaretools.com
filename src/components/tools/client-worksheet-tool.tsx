@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   applyBenefitVisibility,
   clearWorksheet,
-  CURRENT_COVERAGE_OPTIONS,
   emptyPrescription,
   emptyProvider,
   emptyWorksheet,
@@ -108,7 +107,6 @@ export function ClientWorksheetTool() {
     { label: "Last name", ok: Boolean(data.lastName.trim()) },
     { label: "Phone", ok: Boolean(data.phone.trim()) },
     { label: "ZIP", ok: Boolean(data.zip.trim()) },
-    { label: "Current coverage", ok: Boolean(data.currentCoverage) },
     { label: "A prescription", ok: data.prescriptions.some((row) => row.name.trim()) },
     { label: "A doctor", ok: data.providers.some((row) => row.name.trim()) },
     { label: "Notes", ok: Boolean(data.notesForAgent.trim()) },
@@ -396,9 +394,8 @@ function BenefitsStep({
   data: ClientWorksheet;
   patch: (partial: Partial<ClientWorksheet>) => void;
 }) {
-  const showMbi = data.hasMedicare === true;
-  const showMedicaidId = data.hasMedicaid === true;
-  const showGender = showMbi || showMedicaidId;
+  const showMedicare = data.hasMedicare === true;
+  const showMedicaid = data.hasMedicaid === true;
 
   return (
     <div className="space-y-4">
@@ -423,79 +420,69 @@ function BenefitsStep({
         value={data.hasMedicare}
         onChange={(value) => patch({ hasMedicare: value })}
       />
+      {showMedicare && (
+        <FollowUps>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Part A effective date">
+              <input
+                className={fieldClass}
+                type="date"
+                value={data.partAEffective}
+                onChange={(e) => patch({ partAEffective: e.target.value })}
+              />
+            </Field>
+            <Field label="Part B effective date">
+              <input
+                className={fieldClass}
+                type="date"
+                value={data.partBEffective}
+                onChange={(e) => patch({ partBEffective: e.target.value })}
+              />
+            </Field>
+          </div>
+          <Field
+            label="Medicare Beneficiary Identifier (MBI)"
+            hint="11 characters. Letters and numbers. Dashes are optional. Example: 1EG4-TE5-MK72"
+          >
+            <input
+              className={fieldClass}
+              value={data.mbi}
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              placeholder="1EG4-TE5-MK72"
+              onChange={(e) => patch({ mbi: e.target.value })}
+            />
+          </Field>
+          <GenderField value={data.gender} onChange={(gender) => patch({ gender })} />
+        </FollowUps>
+      )}
       <YesNo
         label="Do you currently have Medicaid?"
         value={data.hasMedicaid}
         onChange={(value) => patch({ hasMedicaid: value })}
       />
+      {showMedicaid && (
+        <FollowUps>
+          <Field label="Medicaid ID">
+            <input
+              className={fieldClass}
+              value={data.medicaidId}
+              autoComplete="off"
+              spellCheck={false}
+              onChange={(e) => patch({ medicaidId: e.target.value })}
+            />
+          </Field>
+          {showMedicare ? null : (
+            <GenderField value={data.gender} onChange={(gender) => patch({ gender })} />
+          )}
+        </FollowUps>
+      )}
       <YesNo
         label="Do you have VA benefits?"
         value={data.hasVaBenefits}
         onChange={(value) => patch({ hasVaBenefits: value })}
       />
-      {showGender && (
-        <div className="space-y-4 rounded-2xl bg-[var(--brand-surface)] p-4">
-          {showMbi && (
-            <Field
-              label="Medicare Beneficiary Identifier (MBI)"
-              hint="11 characters. Letters and numbers. Dashes are optional. Example: 1EG4-TE5-MK72"
-            >
-              <input
-                className={fieldClass}
-                value={data.mbi}
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                placeholder="1EG4-TE5-MK72"
-                onChange={(e) => patch({ mbi: e.target.value })}
-              />
-            </Field>
-          )}
-          {showMedicaidId && (
-            <Field label="Medicaid ID">
-              <input
-                className={fieldClass}
-                value={data.medicaidId}
-                autoComplete="off"
-                spellCheck={false}
-                onChange={(e) => patch({ medicaidId: e.target.value })}
-              />
-            </Field>
-          )}
-          <Field label="Gender">
-            <select
-              className={fieldClass}
-              value={data.gender}
-              onChange={(e) => patch({ gender: e.target.value })}
-            >
-              <option value="">Select…</option>
-              {GENDER_OPTIONS.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-      )}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Part A effective date (if known)">
-          <input
-            className={fieldClass}
-            type="date"
-            value={data.partAEffective}
-            onChange={(e) => patch({ partAEffective: e.target.value })}
-          />
-        </Field>
-        <Field label="Part B effective date (if known)">
-          <input
-            className={fieldClass}
-            type="date"
-            value={data.partBEffective}
-            onChange={(e) => patch({ partBEffective: e.target.value })}
-          />
-        </Field>
-      </div>
       <YesNo
         label="Do you receive Supplemental Security Income (SSI)?"
         value={data.hasSsi}
@@ -511,28 +498,33 @@ function BenefitsStep({
         value={data.hasExtraHelp}
         onChange={(value) => patch({ hasExtraHelp: value })}
       />
-      <Field label="Current coverage">
-        <select className={fieldClass} value={data.currentCoverage} onChange={(e) => patch({ currentCoverage: e.target.value })}>
-          <option value="">Select…</option>
-          {CURRENT_COVERAGE_OPTIONS.map((opt) => (
-            <option key={opt} value={opt}>
-              {opt}
-            </option>
-          ))}
-        </select>
-      </Field>
       <Field label="Other coverage notes (employer, COBRA, spouse plan, etc.)">
         <textarea className={areaClass} rows={2} value={data.otherCoverageNotes} onChange={(e) => patch({ otherCoverageNotes: e.target.value })} />
       </Field>
-      <Field label="Preferred Pharmacy and Address">
-        <input
-          className={fieldClass}
-          value={data.preferredPharmacy}
-          placeholder="Pharmacy name and street address"
-          onChange={(e) => patch({ preferredPharmacy: e.target.value })}
-        />
-      </Field>
     </div>
+  );
+}
+
+function FollowUps({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="ml-4 space-y-4 rounded-2xl border-l-4 border-[var(--brand-teal)] bg-[var(--brand-surface)] p-4 sm:ml-8">
+      {children}
+    </div>
+  );
+}
+
+function GenderField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <Field label="Gender">
+      <select className={fieldClass} value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">Select…</option>
+        {GENDER_OPTIONS.map((opt) => (
+          <option key={opt} value={opt}>
+            {opt}
+          </option>
+        ))}
+      </select>
+    </Field>
   );
 }
 
