@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: `How ${BRAND.domain} handles your information: the tools run in your browser and nothing you type is sent to our servers.`,
 };
 
-const EFFECTIVE_DATE = "September 24, 2026";
+const EFFECTIVE_DATE = "December 4, 2026";
 
 export default function PrivacyPage() {
   return (
@@ -61,10 +61,15 @@ export default function PrivacyPage() {
             They are erased when you close the tab, or right away when you choose &ldquo;Clear
             worksheet.&rdquo;
           </li>
-          <li>We never ask for your Medicare number (MBI) or Social Security number.</li>
+          <li>
+            The worksheet may ask for a Medicare number (MBI) and a Medicaid ID. Those answers
+            stay in this browser tab. They are not sent to us or stored on our server. We do not
+            ask for a Social Security number.
+          </li>
           <li>
             The &ldquo;Email to agent&rdquo; button does not include your worksheet. Please
-            don&apos;t put medications, date of birth, Medicaid, or VA details in an email.
+            don&apos;t put medications, date of birth, a Medicare number (MBI), a Medicaid ID, or
+            VA details in an email.
           </li>
         </ul>
       </LegalSection>

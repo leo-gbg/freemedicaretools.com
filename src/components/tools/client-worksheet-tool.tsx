@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
+  applyBenefitVisibility,
   clearWorksheet,
-  CURRENT_COVERAGE_OPTIONS,
   emptyPrescription,
   emptyProvider,
   emptyWorksheet,
-  PROVIDER_ACCESS_OPTIONS,
+  GENDER_OPTIONS,
   isWorksheetBlank,
   loadWorksheet,
   restoreWorksheet,
@@ -21,7 +21,7 @@ import {
 import { formatPhone } from "@/lib/format";
 import { areaClass, btnInk, btnOutline, cardClass, fieldClass } from "@/lib/visual";
 
-const STEPS = ["Contact", "Your care", "Prescriptions", "Doctors", "Notes"] as const;
+const STEPS = ["Contact", "Your Benefits", "Prescriptions", "Doctors", "Notes"] as const;
 
 export function ClientWorksheetTool() {
   const router = useRouter();
@@ -68,7 +68,7 @@ export function ClientWorksheetTool() {
   }
 
   function patch(partial: Partial<ClientWorksheet>) {
-    setData((prev) => ({ ...prev, ...partial }));
+    setData((prev) => applyBenefitVisibility({ ...prev, ...partial }));
   }
 
   function updateRx(id: string, partial: Partial<WorksheetPrescription>) {
@@ -86,8 +86,8 @@ export function ClientWorksheetTool() {
   }
 
   function goToPrint() {
-    if (!data.fullName.trim() || !data.phone.trim()) {
-      setError("Add your full name and phone to print the worksheet.");
+    if (!data.firstName.trim() || !data.lastName.trim() || !data.phone.trim()) {
+      setError("Add your first name, last name, and phone to print the worksheet.");
       setStep(0);
       return;
     }
@@ -103,10 +103,10 @@ export function ClientWorksheetTool() {
   }
 
   const checks = [
-    { label: "Name", ok: Boolean(data.fullName.trim()) },
+    { label: "First name", ok: Boolean(data.firstName.trim()) },
+    { label: "Last name", ok: Boolean(data.lastName.trim()) },
     { label: "Phone", ok: Boolean(data.phone.trim()) },
     { label: "ZIP", ok: Boolean(data.zip.trim()) },
-    { label: "Current coverage", ok: Boolean(data.currentCoverage) },
     { label: "A prescription", ok: data.prescriptions.some((row) => row.name.trim()) },
     { label: "A doctor", ok: data.providers.some((row) => row.name.trim()) },
     { label: "Notes", ok: Boolean(data.notesForAgent.trim()) },
@@ -133,7 +133,7 @@ export function ClientWorksheetTool() {
         </ol>
         </div>
 
-        <div className="grid min-w-0 gap-4 lg:grid-cols-[9rem_minmax(0,1fr)]">
+        <div className="grid min-w-0 gap-4 lg:grid-cols-[11rem_minmax(0,1fr)]">
           <ol className="hidden lg:block">
             {STEPS.map((label, index) => (
               <li key={label}>
@@ -162,7 +162,7 @@ export function ClientWorksheetTool() {
 
           <div className={`${cardClass} p-5`}>
             {step === 0 && <ContactStep data={data} patch={patch} />}
-            {step === 1 && <ContextStep data={data} patch={patch} />}
+            {step === 1 && <BenefitsStep data={data} patch={patch} />}
             {step === 2 && (
               <RxStep
                 data={data}
@@ -243,9 +243,10 @@ export function ClientWorksheetTool() {
           </p>
           <p className="mt-2 text-base leading-relaxed text-white/85">
             Nothing you type is posted to a server. A copy stays in this browser tab so the print
-            page can open. We do not ask for a Medicare number (MBI) or Social Security number — do
-            not type those in the notes. Do not email medications, date of birth, Medicaid, or VA
-            details.
+            page can open. A Medicare number (MBI) or Medicaid ID, if you enter one, stays in this
+            tab and on the printout you save. It is not sent to us, not added to the email link, and
+            not put in the page address. Do not email medications, date of birth, a Medicare number,
+            a Medicaid ID, or VA details. Do not type a Social Security number in the notes.
           </p>
         </div>
         <div className={`${cardClass} p-5`}>
@@ -325,8 +326,21 @@ function ContactStep({
         Name and contact
       </h2>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Full legal name *">
-          <input className={fieldClass} value={data.fullName} autoComplete="name" onChange={(e) => patch({ fullName: e.target.value })} />
+        <Field label="First name *">
+          <input
+            className={fieldClass}
+            value={data.firstName}
+            autoComplete="given-name"
+            onChange={(e) => patch({ firstName: e.target.value })}
+          />
+        </Field>
+        <Field label="Last name *">
+          <input
+            className={fieldClass}
+            value={data.lastName}
+            autoComplete="family-name"
+            onChange={(e) => patch({ lastName: e.target.value })}
+          />
         </Field>
         <Field label="Preferred name">
           <input className={fieldClass} value={data.preferredName} onChange={(e) => patch({ preferredName: e.target.value })} />
@@ -348,16 +362,15 @@ function ContactStep({
         <Field label="Date of birth">
           <input className={fieldClass} type="date" value={data.dateOfBirth} onChange={(e) => patch({ dateOfBirth: e.target.value })} />
         </Field>
-        <Field label="Part B effective date (if known)">
-          <input className={fieldClass} type="date" value={data.partBEffective} onChange={(e) => patch({ partBEffective: e.target.value })} />
+      </div>
+      <div className="grid gap-3 md:grid-cols-[minmax(0,1.7fr)_minmax(11rem,0.8fr)]">
+        <Field label="Street address">
+          <input className={fieldClass} value={data.addressLine1} autoComplete="address-line1" onChange={(e) => patch({ addressLine1: e.target.value })} />
+        </Field>
+        <Field label="Apt / suite">
+          <input className={fieldClass} value={data.addressLine2} autoComplete="address-line2" onChange={(e) => patch({ addressLine2: e.target.value })} />
         </Field>
       </div>
-      <Field label="Street address">
-        <input className={fieldClass} value={data.addressLine1} autoComplete="address-line1" onChange={(e) => patch({ addressLine1: e.target.value })} />
-      </Field>
-      <Field label="Apt / suite">
-        <input className={fieldClass} value={data.addressLine2} autoComplete="address-line2" onChange={(e) => patch({ addressLine2: e.target.value })} />
-      </Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="City">
           <input className={fieldClass} value={data.city} autoComplete="address-level2" onChange={(e) => patch({ city: e.target.value })} />
@@ -376,21 +389,24 @@ function ContactStep({
   );
 }
 
-function ContextStep({
+function BenefitsStep({
   data,
   patch,
 }: {
   data: ClientWorksheet;
   patch: (partial: Partial<ClientWorksheet>) => void;
 }) {
+  const showMedicare = data.hasMedicare === true;
+  const showMedicaid = data.hasMedicaid === true;
+
   return (
     <div className="space-y-4">
       <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--brand-ink)]">
-        How you use care
+        Your Benefits
       </h2>
       <p className="text-base text-[var(--brand-ink-soft)]">
-        ZIP, current coverage, pharmacy, and travel describe your situation. They do not pick a
-        plan. For plan-specific benefits and costs, use{" "}
+        These questions are about Medicare, Medicaid, and VA benefits you have now. They do not pick
+        a plan. For plan-specific benefits and costs, use{" "}
         <a
           href="https://www.medicare.gov/plan-compare/"
           className="font-medium text-[var(--brand-teal-deep)] underline underline-offset-4"
@@ -401,59 +417,122 @@ function ContextStep({
         </a>
         . A consult is optional.
       </p>
-      <Field label="Current coverage">
-        <select className={fieldClass} value={data.currentCoverage} onChange={(e) => patch({ currentCoverage: e.target.value })}>
-          <option value="">Select…</option>
-          {CURRENT_COVERAGE_OPTIONS.map((opt) => (
-            <option key={opt} value={opt}>
-              {opt}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <YesNo
+        label="Do you currently have Medicare?"
+        value={data.hasMedicare}
+        onChange={(value) => patch({ hasMedicare: value })}
+      />
+      {showMedicare && (
+        <FollowUps>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Part A effective date">
+              <input
+                className={fieldClass}
+                type="date"
+                value={data.partAEffective}
+                onChange={(e) => patch({ partAEffective: e.target.value })}
+              />
+            </Field>
+            <Field label="Part B effective date">
+              <input
+                className={fieldClass}
+                type="date"
+                value={data.partBEffective}
+                onChange={(e) => patch({ partBEffective: e.target.value })}
+              />
+            </Field>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            <Field
+              label="Medicare Beneficiary Identifier (MBI)"
+              hint="11 characters. Letters and numbers. Dashes are optional. Example: 1EG4-TE5-MK72"
+            >
+              <input
+                className={fieldClass}
+                value={data.mbi}
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                placeholder="1EG4-TE5-MK72"
+                onChange={(e) => patch({ mbi: e.target.value })}
+              />
+            </Field>
+            <GenderField value={data.gender} onChange={(gender) => patch({ gender })} />
+          </div>
+        </FollowUps>
+      )}
+      <YesNo
+        label="Do you currently have Medicaid?"
+        value={data.hasMedicaid}
+        onChange={(value) => patch({ hasMedicaid: value })}
+      />
+      {showMedicaid && (
+        <FollowUps>
+          <div className={showMedicare ? undefined : "grid gap-3 md:grid-cols-2"}>
+            <Field label="Medicaid ID">
+              <input
+                className={fieldClass}
+                value={data.medicaidId}
+                autoComplete="off"
+                spellCheck={false}
+                onChange={(e) => patch({ medicaidId: e.target.value })}
+              />
+            </Field>
+            {showMedicare ? null : (
+              <GenderField value={data.gender} onChange={(gender) => patch({ gender })} />
+            )}
+          </div>
+        </FollowUps>
+      )}
+      <div className="grid gap-4 md:grid-cols-2">
+        <YesNo
+          label="Do you have VA benefits?"
+          value={data.hasVaBenefits}
+          onChange={(value) => patch({ hasVaBenefits: value })}
+        />
+        <YesNo
+          label="Do you receive Supplemental Security Income (SSI)?"
+          value={data.hasSsi}
+          onChange={(value) => patch({ hasSsi: value })}
+        />
+        <YesNo
+          label="Are you in a Medicare Savings Program (MSP)?"
+          value={data.hasMsp}
+          onChange={(value) => patch({ hasMsp: value })}
+        />
+        <YesNo
+          label="Do you get Extra Help from Social Security?"
+          value={data.hasExtraHelp}
+          onChange={(value) => patch({ hasExtraHelp: value })}
+        />
+      </div>
       <Field label="Other coverage notes (employer, COBRA, spouse plan, etc.)">
         <textarea className={areaClass} rows={2} value={data.otherCoverageNotes} onChange={(e) => patch({ otherCoverageNotes: e.target.value })} />
       </Field>
-      <Field label="Preferred pharmacy">
-        <input className={fieldClass} value={data.preferredPharmacy} onChange={(e) => patch({ preferredPharmacy: e.target.value })} />
-      </Field>
-      <Field label="Preferred hospital">
-        <input className={fieldClass} value={data.preferredHospital} onChange={(e) => patch({ preferredHospital: e.target.value })} />
-      </Field>
-      <Field label="How you want to see doctors">
-        <select className={fieldClass} value={data.providerAccess} onChange={(e) => patch({ providerAccess: e.target.value })}>
-          <option value="">Select…</option>
-          {PROVIDER_ACCESS_OPTIONS.map((opt) => (
-            <option key={opt} value={opt}>
-              {opt}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <YesNo label="Do you spend 1+ months a year out of state?" value={data.travelsOutOfState} onChange={(v) => patch({ travelsOutOfState: v })} />
-      {data.travelsOutOfState && (
-        <Field label="Which months / where?">
-          <input className={fieldClass} value={data.travelMonths} onChange={(e) => patch({ travelMonths: e.target.value })} />
-        </Field>
-      )}
-      <YesNo label="Tobacco use in the last 12 months?" value={data.tobaccoUse} onChange={(v) => patch({ tobaccoUse: v })} />
-      <YesNo label="Are you comfortable using a network of doctors and hospitals?" value={data.comfortableWithNetwork} onChange={(v) => patch({ comfortableWithNetwork: v })} />
-      <YesNo label="Do you also have Medicaid (dual eligible)?" value={data.dualEligibleMedicaid} onChange={(v) => patch({ dualEligibleMedicaid: v })} />
-      <YesNo label="Do you have VA benefits?" value={data.hasVaBenefits} onChange={(v) => patch({ hasVaBenefits: v })} />
-      <Field label="Caregiver / helper name (optional)">
-        <input className={fieldClass} value={data.caregiverName} onChange={(e) => patch({ caregiverName: e.target.value })} />
-      </Field>
-      <Field label="Caregiver phone">
-        <input
-          className={fieldClass}
-          type="tel"
-          inputMode="tel"
-          placeholder="(555) 555-0100"
-          value={data.caregiverPhone}
-          onChange={(e) => patch({ caregiverPhone: formatPhone(e.target.value) })}
-        />
-      </Field>
     </div>
+  );
+}
+
+function FollowUps({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="ml-4 space-y-4 rounded-2xl border-l-4 border-[var(--brand-teal)] bg-[var(--brand-surface)] p-4 sm:ml-8">
+      {children}
+    </div>
+  );
+}
+
+function GenderField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <Field label="Gender">
+      <select className={fieldClass} value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">Select…</option>
+        {GENDER_OPTIONS.map((opt) => (
+          <option key={opt} value={opt}>
+            {opt}
+          </option>
+        ))}
+      </select>
+    </Field>
   );
 }
 
@@ -569,10 +648,19 @@ function DoctorStep({
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
   return (
     <label className="block space-y-1.5 text-base">
       <span className="font-medium text-[var(--brand-ink)]">{label}</span>
+      {hint ? <span className="block text-sm font-normal text-[var(--brand-text-3)]">{hint}</span> : null}
       {children}
     </label>
   );

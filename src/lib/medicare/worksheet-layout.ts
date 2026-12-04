@@ -37,7 +37,7 @@ export function worksheetTier(totalRows: number): WorksheetTier {
     return {
       density: "roomy",
       entryPx: 15,
-      rowPadPx: 11,
+      rowPadPx: 8,
       blankRxRow: true,
       blankDocRow: true,
       noteLine: true,
@@ -48,7 +48,7 @@ export function worksheetTier(totalRows: number): WorksheetTier {
     return {
       density: "compact",
       entryPx: 14,
-      rowPadPx: 7,
+      rowPadPx: 5,
       blankRxRow: true,
       blankDocRow: false,
       noteLine: false,
@@ -58,7 +58,7 @@ export function worksheetTier(totalRows: number): WorksheetTier {
   return {
     density: "tight",
     entryPx: 14,
-    rowPadPx: 4,
+    rowPadPx: 3,
     blankRxRow: false,
     blankDocRow: false,
     noteLine: false,
