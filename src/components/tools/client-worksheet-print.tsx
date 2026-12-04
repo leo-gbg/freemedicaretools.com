@@ -10,6 +10,7 @@ import { BRAND } from "@/lib/brand";
 import { OFFICIAL_SOURCE_SENTENCE } from "@/lib/medicare/official";
 import {
   loadWorksheet,
+  worksheetDisplayName,
   type ClientWorksheet,
   type WorksheetPrescription,
   type WorksheetProvider,
@@ -45,7 +46,7 @@ export function ClientWorksheetPrintDocument() {
         "",
         "I used the FreeMedicareTools worksheet and saved a PDF on my own device.",
         "This message does not include my worksheet.",
-        "I will not put medications, date of birth, Medicaid, VA benefits, or similar details in email.",
+        "I will not put medications, date of birth, a Medicare number (MBI), a Medicaid ID, VA benefits, or similar details in email.",
         "",
         `Sent via ${BRAND.domain}`,
       ].join("\n")
@@ -100,8 +101,8 @@ export function ClientWorksheetPrintDocument() {
           </div>
           <OfficialSourceNote className="sm:text-right" />
           <p className="text-sm text-[var(--brand-ink-soft)] sm:text-right">
-            The email does not include your worksheet. Do not add medications, date of birth, Medicaid,
-            VA benefits, or similar details to the message.{" "}
+            The email does not include your worksheet. Do not add medications, date of birth, a Medicare
+            number (MBI), a Medicaid ID, VA benefits, or similar details to the message.{" "}
             <Link
               href="/privacy"
               className="inline-flex min-h-12 items-center font-medium text-[var(--brand-teal-deep)] underline underline-offset-4"
@@ -168,15 +169,15 @@ function PageOne({
   return (
     <article className={sheetClass}>
       <SheetHeader prepared={prepared} page={1} pageCount={pageCount} />
-      <h1 className="mt-3 font-[family-name:var(--font-display)] text-[1.7rem] leading-tight">
-        {data.fullName.trim() || "Name"}
+      <h1 className="mt-2 font-[family-name:var(--font-display)] text-[1.7rem] leading-tight">
+        {worksheetDisplayName(data) || "Name"}
       </h1>
       <p className="mt-1 text-[13px] text-[var(--brand-ink-soft)]">
         {goesBy ? `Goes by ${goesBy} · ` : ""}
         Keep this page for yourself. A consult is optional.
       </p>
 
-      <div className="mt-3 grid grid-cols-4 gap-2">
+      <div className="mt-2 grid grid-cols-4 gap-2">
         <Summary label="Coverage now" value={data.currentCoverage || "—"} detail={data.otherCoverageNotes} />
         <Summary
           label="Location"
@@ -188,13 +189,13 @@ function PageOne({
       </div>
 
       <Section n={1} title="Name & contact">
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-[13px]">
-          <Field label="Full legal name" value={data.fullName} />
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-0.5 text-[13px]">
+          <Field label="First name" value={data.firstName} />
+          <Field label="Last name" value={data.lastName} />
           <Field label="Preferred name" value={data.preferredName} />
           <Field label="Phone" value={data.phone} />
           <Field label="Email" value={data.email} />
           <Field label="Date of birth" value={data.dateOfBirth} />
-          <Field label="Part B effective date" value={data.partBEffective} />
           <Field label="Street address" value={[data.addressLine1, data.addressLine2].filter(Boolean).join(", ")} />
           <Field label="County" value={data.county} />
           <Field label="City" value={data.city} />
@@ -202,26 +203,28 @@ function PageOne({
         </dl>
       </Section>
 
-      <Section n={2} title="How you use care" note="For your records">
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-[13px]">
-          <Field label="Current coverage" value={data.currentCoverage} />
-          <Field label="Preferred pharmacy" value={data.preferredPharmacy} />
-          <Field label="Preferred hospital" value={data.preferredHospital} />
-          <Field label="How you want to see doctors" value={data.providerAccess} />
-          <Field label="Coverage notes" value={data.otherCoverageNotes} wide />
-          <Field label="Caregiver / helper" value={data.caregiverName} />
-          <Field label="Caregiver phone" value={data.caregiverPhone} />
-        </dl>
-        <ul className="mt-3 grid grid-cols-5 gap-2 text-[11px] leading-snug">
-          <YesNo label="Out of state 1+ months a year" value={data.travelsOutOfState} extra={data.travelMonths} />
-          <YesNo label="Tobacco in the last 12 months" value={data.tobaccoUse} />
-          <YesNo label="Comfortable using a doctor and hospital network" value={data.comfortableWithNetwork} />
-          <YesNo label="Also has Medicaid" value={data.dualEligibleMedicaid} />
-          <YesNo label="Has VA benefits" value={data.hasVaBenefits} />
+      <Section n={2} title="Your benefits" note="For your records">
+        <ul className="grid grid-cols-3 gap-x-3 gap-y-1 text-[11px] leading-snug">
+          <YesNo label="Do you currently have Medicare?" value={data.hasMedicare} />
+          <YesNo label="Do you currently have Medicaid?" value={data.hasMedicaid} />
+          <YesNo label="Do you have VA benefits?" value={data.hasVaBenefits} />
+          <YesNo label="Supplemental Security Income (SSI)?" value={data.hasSsi} />
+          <YesNo label="Medicare Savings Program (MSP)?" value={data.hasMsp} />
+          <YesNo label="Extra Help from Social Security?" value={data.hasExtraHelp} />
         </ul>
+        <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-0.5 text-[13px]">
+          <Field label="Part A effective date" value={data.partAEffective} />
+          <Field label="Part B effective date" value={data.partBEffective} />
+          <Field label="Current coverage" value={data.currentCoverage} />
+          <Field label="Gender (if yes to Medicare or Medicaid)" value={data.gender} />
+          <Field label="Preferred pharmacy and address" value={data.preferredPharmacy} wide />
+          <Field label="Coverage notes" value={data.otherCoverageNotes} wide />
+          <Field label="MBI (if yes to Medicare)" value={data.mbi} />
+          <Field label="Medicaid ID (if yes to Medicaid)" value={data.medicaidId} />
+        </dl>
       </Section>
 
-      <div className="mt-3 shrink-0 border-t border-[var(--brand-ink)] pt-2">
+      <div className="mt-2 shrink-0 border-t border-[var(--brand-ink)] pt-1.5">
         <div className="grid grid-cols-2 gap-4">
           <section>
             <h3 className="text-[11px] font-medium tracking-[0.12em] text-[var(--brand-ink)] uppercase">
@@ -305,9 +308,9 @@ function PageTwo({
       </section>
 
       <footer className="mt-auto shrink-0 border-t border-[var(--brand-line)] pt-2 text-[10px] leading-snug text-[var(--brand-text-3)]">
-        Never write your Medicare number or Social Security number on this form. Made in your browser
-        at {BRAND.domain}. Nothing you typed was sent to or stored by the site. Educational use only,
-        not affiliated with or endorsed by the U.S. government or the federal Medicare program.
+        Do not write a Social Security number here. A Medicare number belongs on page 1 only. Made in
+        your browser at {BRAND.domain}. Nothing you typed was sent to or stored by the site. Educational
+        use only, not affiliated with or endorsed by the U.S. government or the federal Medicare program.
       </footer>
     </article>
   );
@@ -348,9 +351,9 @@ function PageThree({
       )}
 
       <footer className="mt-auto shrink-0 border-t border-[var(--brand-line)] pt-2 text-[10px] leading-snug text-[var(--brand-text-3)]">
-        Never write your Medicare number or Social Security number on this form. Made in your browser
-        at {BRAND.domain}. Nothing you typed was sent to or stored by the site. Educational use only,
-        not affiliated with or endorsed by the U.S. government or the federal Medicare program.
+        Do not write a Social Security number here. A Medicare number belongs on page 1 only. Made in
+        your browser at {BRAND.domain}. Nothing you typed was sent to or stored by the site. Educational
+        use only, not affiliated with or endorsed by the U.S. government or the federal Medicare program.
       </footer>
     </article>
   );
@@ -514,9 +517,9 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="mt-3 shrink-0">
+    <section className="mt-2 shrink-0">
       <SectionHeading n={n} title={title} meta={note} />
-      <div className="mt-2">{children}</div>
+      <div className="mt-1.5">{children}</div>
     </section>
   );
 }
@@ -539,22 +542,21 @@ function Field({ label, value, wide }: { label: string; value: string; wide?: bo
   return (
     <div className={wide ? "col-span-2" : undefined}>
       <dt className="text-[10px] tracking-[0.06em] text-[var(--brand-text-3)] uppercase">{label}</dt>
-      <dd className="h-7 truncate border-b border-[var(--brand-line)] leading-7 font-medium">
+      <dd className="h-6 truncate border-b border-[var(--brand-line)] leading-6 font-medium">
         {value.trim() || "\u00a0"}
       </dd>
     </div>
   );
 }
 
-function YesNo({ label, value, extra }: { label: string; value: boolean | null; extra?: string }) {
+function YesNo({ label, value }: { label: string; value: boolean | null }) {
   return (
-    <li className="min-h-[3.5rem]">
+    <li>
       <p>{label}</p>
-      <p className="mt-1 flex gap-2">
+      <p className="mt-0.5 flex gap-2">
         <span>Yes {value === true ? "☑" : "☐"}</span>
         <span>No {value === false ? "☑" : "☐"}</span>
       </p>
-      <p className="mt-0.5 h-4 truncate">{extra && value === true ? extra : "\u00a0"}</p>
     </li>
   );
 }
