@@ -439,7 +439,7 @@ function DocTable({
           <span className="truncate">{row?.name || "\u00a0"}</span>
           <span className="truncate">{row?.practice || ""}</span>
           <span className="truncate">{row?.specialistType || ""}</span>
-          <span className="truncate">{row?.address || ""}</span>
+          <span className="min-w-0 whitespace-normal leading-snug">{row?.address || ""}</span>
           <span>
             {row?.mustKeep === true && (
               <span className="rounded-full bg-[var(--brand-amber-tint)] px-2 py-0.5 text-[11px] font-medium text-[var(--brand-amber-text)]">

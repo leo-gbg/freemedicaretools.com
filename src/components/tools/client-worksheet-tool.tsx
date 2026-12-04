@@ -363,12 +363,14 @@ function ContactStep({
           <input className={fieldClass} type="date" value={data.dateOfBirth} onChange={(e) => patch({ dateOfBirth: e.target.value })} />
         </Field>
       </div>
-      <Field label="Street address">
-        <input className={fieldClass} value={data.addressLine1} autoComplete="address-line1" onChange={(e) => patch({ addressLine1: e.target.value })} />
-      </Field>
-      <Field label="Apt / suite">
-        <input className={fieldClass} value={data.addressLine2} autoComplete="address-line2" onChange={(e) => patch({ addressLine2: e.target.value })} />
-      </Field>
+      <div className="grid gap-3 md:grid-cols-[minmax(0,1.7fr)_minmax(11rem,0.8fr)]">
+        <Field label="Street address">
+          <input className={fieldClass} value={data.addressLine1} autoComplete="address-line1" onChange={(e) => patch({ addressLine1: e.target.value })} />
+        </Field>
+        <Field label="Apt / suite">
+          <input className={fieldClass} value={data.addressLine2} autoComplete="address-line2" onChange={(e) => patch({ addressLine2: e.target.value })} />
+        </Field>
+      </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="City">
           <input className={fieldClass} value={data.city} autoComplete="address-level2" onChange={(e) => patch({ city: e.target.value })} />
@@ -440,21 +442,23 @@ function BenefitsStep({
               />
             </Field>
           </div>
-          <Field
-            label="Medicare Beneficiary Identifier (MBI)"
-            hint="11 characters. Letters and numbers. Dashes are optional. Example: 1EG4-TE5-MK72"
-          >
-            <input
-              className={fieldClass}
-              value={data.mbi}
-              autoComplete="off"
-              autoCapitalize="characters"
-              spellCheck={false}
-              placeholder="1EG4-TE5-MK72"
-              onChange={(e) => patch({ mbi: e.target.value })}
-            />
-          </Field>
-          <GenderField value={data.gender} onChange={(gender) => patch({ gender })} />
+          <div className="grid gap-3 md:grid-cols-2">
+            <Field
+              label="Medicare Beneficiary Identifier (MBI)"
+              hint="11 characters. Letters and numbers. Dashes are optional. Example: 1EG4-TE5-MK72"
+            >
+              <input
+                className={fieldClass}
+                value={data.mbi}
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                placeholder="1EG4-TE5-MK72"
+                onChange={(e) => patch({ mbi: e.target.value })}
+              />
+            </Field>
+            <GenderField value={data.gender} onChange={(gender) => patch({ gender })} />
+          </div>
         </FollowUps>
       )}
       <YesNo
@@ -464,40 +468,44 @@ function BenefitsStep({
       />
       {showMedicaid && (
         <FollowUps>
-          <Field label="Medicaid ID">
-            <input
-              className={fieldClass}
-              value={data.medicaidId}
-              autoComplete="off"
-              spellCheck={false}
-              onChange={(e) => patch({ medicaidId: e.target.value })}
-            />
-          </Field>
-          {showMedicare ? null : (
-            <GenderField value={data.gender} onChange={(gender) => patch({ gender })} />
-          )}
+          <div className={showMedicare ? undefined : "grid gap-3 md:grid-cols-2"}>
+            <Field label="Medicaid ID">
+              <input
+                className={fieldClass}
+                value={data.medicaidId}
+                autoComplete="off"
+                spellCheck={false}
+                onChange={(e) => patch({ medicaidId: e.target.value })}
+              />
+            </Field>
+            {showMedicare ? null : (
+              <GenderField value={data.gender} onChange={(gender) => patch({ gender })} />
+            )}
+          </div>
         </FollowUps>
       )}
-      <YesNo
-        label="Do you have VA benefits?"
-        value={data.hasVaBenefits}
-        onChange={(value) => patch({ hasVaBenefits: value })}
-      />
-      <YesNo
-        label="Do you receive Supplemental Security Income (SSI)?"
-        value={data.hasSsi}
-        onChange={(value) => patch({ hasSsi: value })}
-      />
-      <YesNo
-        label="Are you in a Medicare Savings Program (MSP)?"
-        value={data.hasMsp}
-        onChange={(value) => patch({ hasMsp: value })}
-      />
-      <YesNo
-        label="Do you get Extra Help from Social Security?"
-        value={data.hasExtraHelp}
-        onChange={(value) => patch({ hasExtraHelp: value })}
-      />
+      <div className="grid gap-4 md:grid-cols-2">
+        <YesNo
+          label="Do you have VA benefits?"
+          value={data.hasVaBenefits}
+          onChange={(value) => patch({ hasVaBenefits: value })}
+        />
+        <YesNo
+          label="Do you receive Supplemental Security Income (SSI)?"
+          value={data.hasSsi}
+          onChange={(value) => patch({ hasSsi: value })}
+        />
+        <YesNo
+          label="Are you in a Medicare Savings Program (MSP)?"
+          value={data.hasMsp}
+          onChange={(value) => patch({ hasMsp: value })}
+        />
+        <YesNo
+          label="Do you get Extra Help from Social Security?"
+          value={data.hasExtraHelp}
+          onChange={(value) => patch({ hasExtraHelp: value })}
+        />
+      </div>
       <Field label="Other coverage notes (employer, COBRA, spouse plan, etc.)">
         <textarea className={areaClass} rows={2} value={data.otherCoverageNotes} onChange={(e) => patch({ otherCoverageNotes: e.target.value })} />
       </Field>
