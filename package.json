@@ -10,7 +10,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --import ./src/lib/medicare/register-test.mjs --experimental-strip-types --test src/lib/classes.test.ts src/lib/medicare/iep.test.ts src/lib/medicare/worksheet-layout.test.ts src/lib/medicare/client-worksheet.test.ts src/lib/medicare/irmaa.test.ts src/lib/medicare/retirement.test.ts src/lib/medicare/education-copy.test.ts src/lib/medicare/worksheet-pdf.test.ts src/lib/medicare/worksheet-email.test.ts src/lib/medicare/privacy-effective-date.test.ts"
+    "test": "node --import ./src/lib/medicare/register-test.mjs --experimental-strip-types --test src/lib/classes.test.ts src/lib/security-headers.test.ts src/lib/medicare/iep.test.ts src/lib/medicare/worksheet-layout.test.ts src/lib/medicare/client-worksheet.test.ts src/lib/medicare/irmaa.test.ts src/lib/medicare/retirement.test.ts src/lib/medicare/education-copy.test.ts src/lib/medicare/worksheet-pdf.test.ts src/lib/medicare/worksheet-email.test.ts src/lib/medicare/privacy-effective-date.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
@@ -48,6 +48,13 @@
     "source-map-js": "^1.2.2",
     "systeminformation": "^5.33.16",
     "undici": "^7.30.1",
-    "zod": "^4.6.6"
+    "zod": "^4.6.6",
+    "cross-spawn": "7.1.2",
+    "@ts-morph/common": {
+      "minimatch": "11.0.10"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.10"
+    }
   }
 }

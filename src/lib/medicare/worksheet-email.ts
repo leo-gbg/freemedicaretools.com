@@ -40,7 +40,8 @@ export const WorksheetEmailMessage = {
 export type MailEnv = Record<string, string | undefined>;
 
 const LINE_LIMIT = {
-  fullName: 120,
+  firstName: 80,
+  lastName: 80,
   preferredName: 80,
   phone: 40,
   email: 200,
@@ -51,14 +52,9 @@ const LINE_LIMIT = {
   zip: 12,
   dateOfBirth: 40,
   county: 80,
+  partAEffective: 40,
   partBEffective: 40,
-  currentCoverage: 80,
-  preferredPharmacy: 160,
-  preferredHospital: 160,
-  travelMonths: 160,
-  providerAccess: 160,
-  caregiverName: 120,
-  caregiverPhone: 40,
+  gender: 40,
   completedAt: 160,
 };
 
@@ -68,11 +64,12 @@ const NOTE_LIMIT = {
 };
 
 const BOOLEAN_KEYS = [
-  "travelsOutOfState",
-  "tobaccoUse",
-  "comfortableWithNetwork",
-  "dualEligibleMedicaid",
+  "hasMedicare",
+  "hasMedicaid",
   "hasVaBenefits",
+  "hasSsi",
+  "hasMsp",
+  "hasExtraHelp",
 ] as const;
 
 const MAX_PRESCRIPTIONS = 25;
@@ -92,7 +89,7 @@ export function isEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 200;
 }
 
-/** Medicare numbers and SSNs are not collected. Phone numbers and dates do not match. */
+/** Medicare numbers and SSNs are not put in the email. Phone numbers and dates do not match. */
 export function hasSensitiveNumber(value: string): boolean {
   return SSN.test(value) || MBI.test(value.toUpperCase());
 }
@@ -128,7 +125,7 @@ export function parseWorksheet(input: unknown): WorksheetParseResult {
   }
 
   if (data.email && !isEmail(data.email)) return { ok: false, error: "invalid" };
-  if (!data.fullName || phoneDigits(data.phone).length < 10) {
+  if (!data.firstName || !data.lastName || phoneDigits(data.phone).length < 10) {
     return { ok: false, error: "invalid" };
   }
 
@@ -148,7 +145,8 @@ export function worksheetSummaryLines(data: ClientWorksheet): string[] {
     `Prepared: ${show(data.completedAt)}`,
     "",
     "CONTACT",
-    `Full legal name: ${show(data.fullName)}`,
+    `First name: ${show(data.firstName)}`,
+    `Last name: ${show(data.lastName)}`,
     `Preferred name: ${show(data.preferredName)}`,
     `Phone: ${show(data.phone)}`,
     `Email: ${show(data.email)}`,
@@ -159,21 +157,19 @@ export function worksheetSummaryLines(data: ClientWorksheet): string[] {
     `ZIP: ${show(data.zip)}`,
     `County: ${show(data.county)}`,
     `Date of birth: ${show(data.dateOfBirth)}`,
+    `Part A effective date: ${show(data.partAEffective)}`,
     `Part B effective date: ${show(data.partBEffective)}`,
     "",
-    "HOW YOU USE CARE",
-    `Current coverage: ${show(data.currentCoverage)}`,
+    "YOUR BENEFITS",
+    `Medicare: ${yesNo(data.hasMedicare)}`,
+    `Medicaid: ${yesNo(data.hasMedicaid)}`,
+    `VA benefits: ${yesNo(data.hasVaBenefits)}`,
+    `SSI: ${yesNo(data.hasSsi)}`,
+    `Medicare Savings Program: ${yesNo(data.hasMsp)}`,
+    `Extra Help: ${yesNo(data.hasExtraHelp)}`,
+    `Gender: ${show(data.gender)}`,
     `Other coverage notes: ${show(data.otherCoverageNotes)}`,
-    `Preferred pharmacy: ${show(data.preferredPharmacy)}`,
-    `Preferred hospital: ${show(data.preferredHospital)}`,
-    `How you want to see doctors: ${show(data.providerAccess)}`,
-    `Out of state 1+ months a year: ${yesNo(data.travelsOutOfState)}${travelDetail(data)}`,
-    `Tobacco use in the last 12 months: ${yesNo(data.tobaccoUse)}`,
-    `Comfortable using a doctor and hospital network: ${yesNo(data.comfortableWithNetwork)}`,
-    `Also has Medicaid: ${yesNo(data.dualEligibleMedicaid)}`,
-    `Has VA benefits: ${yesNo(data.hasVaBenefits)}`,
-    `Caregiver / helper: ${show(data.caregiverName)}`,
-    `Caregiver phone: ${show(data.caregiverPhone)}`,
+    "Medicare number (MBI) and Medicaid ID are not included in this email.",
     "",
     "PRESCRIPTIONS",
   ];
@@ -285,11 +281,6 @@ function yesNo(value: boolean | null): string {
   if (value === true) return "Yes";
   if (value === false) return "No";
   return "Not answered";
-}
-
-function travelDetail(data: ClientWorksheet): string {
-  if (data.travelsOutOfState !== true || !data.travelMonths.trim()) return "";
-  return ` (${data.travelMonths.trim()})`;
 }
 
 function keepLabel(value: boolean | null): string {

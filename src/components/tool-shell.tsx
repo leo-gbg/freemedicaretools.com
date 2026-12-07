@@ -22,8 +22,10 @@ export function ToolShell({
       ? `${place.groupLabel} · Tool ${place.index} of ${place.total}`
       : place.groupLabel;
 
+  const pageWidth = tool.slug === "client-worksheet" ? "max-w-[86rem]" : "max-w-5xl";
+
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+    <div className={`mx-auto w-full px-4 py-8 sm:px-6 sm:py-10 ${pageWidth}`}>
       <Link
         href="/tools"
         className="inline-flex min-h-12 items-center text-base font-medium text-[var(--brand-teal-deep)]"

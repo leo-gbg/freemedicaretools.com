@@ -28,7 +28,8 @@ import type { WorksheetMail } from "./worksheet-mail.ts";
 
 function sampleWorksheet(): ClientWorksheet {
   const data = emptyWorksheet();
-  data.fullName = "Jordan Q Sample";
+  data.firstName = "Jordan";
+  data.lastName = "Sample";
   data.preferredName = "Jordan";
   data.phone = "(555) 010-0199";
   data.email = "jordan.sample@example.com";
@@ -39,20 +40,16 @@ function sampleWorksheet(): ClientWorksheet {
   data.zip = "89101";
   data.county = "Clark";
   data.dateOfBirth = "1955-06-15";
+  data.partAEffective = "2024-07-01";
   data.partBEffective = "2024-07-01";
-  data.currentCoverage = "Original Medicare only";
-  data.otherCoverageNotes = "Spouse plan ended last year";
-  data.preferredPharmacy = "Example Pharmacy";
-  data.preferredHospital = "Example Hospital";
-  data.travelsOutOfState = true;
-  data.travelMonths = "March, Arizona";
-  data.tobaccoUse = false;
-  data.comfortableWithNetwork = true;
-  data.providerAccess = "A network of doctors and hospitals is fine";
-  data.dualEligibleMedicaid = false;
+  data.hasMedicare = true;
+  data.hasMedicaid = false;
   data.hasVaBenefits = false;
-  data.caregiverName = "Casey Sample";
-  data.caregiverPhone = "(555) 010-0177";
+  data.hasSsi = false;
+  data.hasMsp = false;
+  data.hasExtraHelp = false;
+  data.gender = "Female";
+  data.otherCoverageNotes = "Spouse plan ended last year";
   data.notesForAgent = "Fake test worksheet. No real client.";
   data.completedAt = "November 24, 2026 at 1:00 AM";
   data.prescriptions = [
@@ -190,7 +187,8 @@ describe("worksheet email payload", () => {
     assert.equal(mail.to, "preview-inbox@example.com");
     assert.ok(mail.text.startsWith("Consent:"));
     assert.ok(mail.text.includes("Test delivery."));
-    assert.ok(mail.text.includes("Jordan Q Sample"));
+    assert.ok(mail.text.includes("First name: Jordan"));
+    assert.ok(mail.text.includes("Last name: Sample"));
     assert.equal(worksheetEmailText(data, {}, CONSENT_AT).includes("preview-inbox@example.com"), false);
   });
 });
@@ -209,7 +207,7 @@ describe("worksheet validation", () => {
   });
 
   it("requires a name and a 10-digit phone", () => {
-    const missing = parseWorksheet({ ...sampleWorksheet(), fullName: "  ", phone: "555-0100" });
+    const missing = parseWorksheet({ ...sampleWorksheet(), firstName: "  ", lastName: "", phone: "555-0100" });
     assert.equal(missing.ok, false);
   });
 });
@@ -226,7 +224,8 @@ describe("handleWorksheetEmail", { concurrency: false }, () => {
     assert.equal(call.sent.length, 1);
     assert.equal(call.sent[0].to, DEFAULT_AGENT_EMAIL);
     assert.equal(call.sent[0].subject, WORKSHEET_EMAIL_SUBJECT);
-    assert.ok(call.sent[0].text.includes("Jordan Q Sample"));
+    assert.ok(call.sent[0].text.includes("First name: Jordan"));
+    assert.ok(call.sent[0].text.includes("Last name: Sample"));
     assert.ok(call.sent[0].text.includes("Examplevastatin"));
     assert.equal(call.sent[0].pdf.subarray(0, 5).toString(), "%PDF-");
     const logged = call.events.join("\n");

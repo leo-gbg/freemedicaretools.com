@@ -69,18 +69,22 @@ export default function PrivacyPage() {
             They are erased when you close the tab, or right away when you choose &ldquo;Clear
             worksheet.&rdquo;
           </li>
-          <li>We never ask for your Medicare number (MBI) or Social Security number.</li>
+          <li>
+            The worksheet may ask for a Medicare number (MBI) and a Medicaid ID. Those answers
+            stay in this browser tab. They are not sent to us or stored on our server. We do not
+            ask for a Social Security number.
+          </li>
           <li>
             If you check the consent box and click Email to agent, the worksheet you entered
             (contact details, date of birth, coverage answers, prescriptions, doctors, and notes)
             is sent by regular email, with a PDF copy, to Leo Adaoag at agent@freemedicaretools.com.
-            The website doesn&apos;t store it. Copies in the agent@freemedicaretools.com mailbox
-            (Inbox, Sent, and Trash) are deleted within 14 days after they arrive. Before then, Leo
-            may copy what he needs to compare plans for you into our client records. If you become a
-            client, we keep those records for as long as the law and our insurance company contracts
-            require. If you don&apos;t, we delete them within 1 year of our last contact.
-            Please don&apos;t type a Medicare number (MBI), Social Security number, or bank or card
-            details anywhere on the worksheet.
+            A Medicare number (MBI) or Medicaid ID is not included in that email. The website
+            doesn&apos;t store it. Copies in the agent@freemedicaretools.com mailbox (Inbox, Sent,
+            and Trash) are deleted within 14 days after they arrive. Before then, Leo may copy what
+            he needs to compare plans for you into our client records. If you become a client, we
+            keep those records for as long as the law and our insurance company contracts require.
+            If you don&apos;t, we delete them within 1 year of our last contact. Please don&apos;t
+            type a Social Security number or bank or card details anywhere on the worksheet.
           </li>
         </ul>
       </LegalSection>
