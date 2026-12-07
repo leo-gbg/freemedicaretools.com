@@ -20,6 +20,12 @@ export const DEFAULT_AGENT_EMAIL = "agent@freemedicaretools.com";
 export const WORKSHEET_EMAIL_SUBJECT = "Medicare consult worksheet";
 export const WORKSHEET_PDF_FILENAME = "medicare-worksheet.pdf";
 
+/** Closing disclaimer on the worksheet email and the matching PDF. No agency name. */
+export const WORKSHEET_EMAIL_DISCLOSURE = [
+  "Educational use only, not affiliated with or endorsed by the U.S. government or the federal Medicare program.",
+  OFFICIAL_SOURCE_SENTENCE,
+] as const;
+
 export const WORKSHEET_CONSENT_VERSION = "fmt-worksheet-consent-v1";
 export const WORKSHEET_CONSENT_TEXT =
   "I agree that Leo Adaoag, a licensed insurance agent with Guardian Benefits Group, may use what I share to compare Medicare plans for me, and may contact me about that by the email or phone number I gave. This is not an enrollment, and I don't have to buy anything.";
@@ -32,7 +38,8 @@ export const WorksheetEmailMessage = {
   sensitive:
     "Remove any Medicare number or Social Security number, then try again. We don't collect those.",
   rate: "Too many send attempts. Please wait a few minutes and try again.",
-  unavailable: "Email is not available right now. You can still use Print / Save as PDF.",
+  unavailable:
+    "We can't send email from this website right now. Nothing was sent. Use Print / Save as PDF instead.",
   failed: "We couldn't send the email. Please try again, or use Print / Save as PDF.",
   rejected: "We couldn't send that request. Refresh the page and try again.",
 } as const;
@@ -221,8 +228,7 @@ export function worksheetEmailText(data: ClientWorksheet, env: MailEnv, consentA
     "",
     ...worksheetSummaryLines(data),
     "",
-    "Educational use only, not affiliated with or endorsed by the U.S. government or the federal Medicare program.",
-    OFFICIAL_SOURCE_SENTENCE,
+    ...WORKSHEET_EMAIL_DISCLOSURE,
   );
   return lines.join("\n");
 }

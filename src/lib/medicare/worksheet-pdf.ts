@@ -5,9 +5,8 @@
 
 import createPdf from "pdfkit";
 import { BRAND } from "../brand";
-import { OFFICIAL_SOURCE_SENTENCE } from "./official";
 import type { ClientWorksheet } from "./client-worksheet";
-import { worksheetSummaryLines } from "./worksheet-email";
+import { WORKSHEET_EMAIL_DISCLOSURE, worksheetSummaryLines } from "./worksheet-email";
 
 const INK = "#0c2430";
 const SOFT = "#34505c";
@@ -40,7 +39,7 @@ export function renderWorksheetPdf(data: ClientWorksheet): Promise<Buffer> {
 
     doc.font("Helvetica-Bold").fontSize(18).fillColor(TEAL).text("Medicare Worksheet");
     doc.moveDown(0.15);
-    doc.font("Helvetica").fontSize(10).fillColor(SOFT).text(`${BRAND.domain} · ${BRAND.poweredByLine}`);
+    doc.font("Helvetica").fontSize(10).fillColor(SOFT).text(BRAND.domain);
     doc.moveDown(0.4);
     doc
       .font("Helvetica")
@@ -67,12 +66,9 @@ export function renderWorksheetPdf(data: ClientWorksheet): Promise<Buffer> {
       .font("Helvetica")
       .fontSize(9)
       .fillColor(SOFT)
-      .text(
-        "Educational use only, not affiliated with or endorsed by the U.S. government or the federal Medicare program.",
-        { width: doc.page.width - 96 },
-      );
+      .text(WORKSHEET_EMAIL_DISCLOSURE[0], { width: doc.page.width - 96 });
     doc.moveDown(0.3);
-    doc.text(OFFICIAL_SOURCE_SENTENCE, { width: doc.page.width - 96 });
+    doc.text(WORKSHEET_EMAIL_DISCLOSURE[1], { width: doc.page.width - 96 });
 
     const range = doc.bufferedPageRange();
     for (let index = 0; index < range.count; index += 1) {

@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { emptyWorksheet, type ClientWorksheet } from "./client-worksheet.ts";
+import { OFFICIAL_SOURCE_SENTENCE } from "./official.ts";
+import { TPMO_DISCLAIMER } from "./tpmo.ts";
 import { buildWorksheetMail, smtpTransportOptions } from "./worksheet-mail.ts";
 import {
   DEFAULT_AGENT_EMAIL,
@@ -9,6 +11,7 @@ import {
   parseWorksheet,
   WORKSHEET_CONSENT_TEXT,
   WORKSHEET_CONSENT_VERSION,
+  WORKSHEET_EMAIL_DISCLOSURE,
   worksheetEmailText,
   worksheetSummaryLines,
   WORKSHEET_EMAIL_SUBJECT,
@@ -167,6 +170,12 @@ describe("worksheet email payload", () => {
       ),
     );
     assert.equal(mail.text.includes("Test delivery."), false);
+    assert.ok(mail.text.endsWith(WORKSHEET_EMAIL_DISCLOSURE.join("\n")));
+    assert.equal(WORKSHEET_EMAIL_DISCLOSURE.join("\n").includes("Guardian Benefits Group"), false);
+    assert.equal(WORKSHEET_EMAIL_DISCLOSURE[1], OFFICIAL_SOURCE_SENTENCE);
+    assert.ok(WORKSHEET_EMAIL_DISCLOSURE[1].includes("TTY 1-877-486-2048"));
+    assert.equal(mail.text.includes(TPMO_DISCLAIMER), false);
+    assert.ok(WORKSHEET_CONSENT_TEXT.includes("Leo Adaoag"));
     assert.ok(mail.text.includes("Examplevastatin"));
     assert.ok(mail.text.includes("Pretendpril"));
     assert.ok(mail.text.includes("Brand only"));
@@ -242,6 +251,10 @@ describe("handleWorksheetEmail", { concurrency: false }, () => {
     const result = await call.run();
     assert.equal(result.status, 503);
     assert.equal(result.body.message, WorksheetEmailMessage.unavailable);
+    assert.match(result.body.message, /Print \/ Save as PDF/);
+    assert.match(result.body.message, /Nothing was sent/);
+    assert.equal(/smtp/i.test(result.body.message), false);
+    assert.equal(/secure|encrypt/i.test(result.body.message), false);
     assert.equal(call.sent.length, 0);
     assert.ok(call.events.join("\n").includes("worksheet_email_unconfigured"));
   });
