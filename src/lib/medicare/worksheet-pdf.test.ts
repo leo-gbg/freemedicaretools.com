@@ -152,7 +152,8 @@ describe("renderWorksheetPdf", () => {
     const sheet = readFileSync(new URL("./worksheet-sheet.ts", import.meta.url), "utf8");
     assert.ok(sheet.includes(PRINT_RETENTION));
     assert.ok(source.includes("worksheetFooter"));
-    assert.ok(source.includes("a licensed insurance agent with Guardian"));
+    assert.ok(source.includes("a licensed insurance agent, at"));
+    assert.equal(source.includes("Guardian Benefits Group"), false);
     assert.ok(source.includes("Send to agent"));
     assert.ok(source.includes("Before you send"));
     assert.equal(source.includes(">Before you send:</strong>"), false);

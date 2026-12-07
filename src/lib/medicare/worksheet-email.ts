@@ -31,7 +31,7 @@ export const WORKSHEET_CONSENT_TEXT =
   "I agree that Leo Adaoag, a licensed insurance agent, may use what I share to compare Medicare plans for me, and may contact me about that by the email or phone number I gave. This is not an enrollment, and I don't have to buy anything.";
 
 export const WorksheetEmailMessage = {
-  sent: "Sent to Leo Adaoag at Guardian Benefits Group. The site did not keep a copy. Leo may contact you by the phone or email you gave.",
+  sent: "Sent to Leo Adaoag. The site did not keep a copy. Leo may contact you by the phone or email you gave.",
   consent: "Please check the box to agree before sending, or use Print / Save as PDF instead.",
   invalid: "Add your full name and a phone number, then try again.",
   tooLong: "Please shorten the worksheet and try again.",

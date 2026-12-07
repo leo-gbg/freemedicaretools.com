@@ -19,7 +19,7 @@ import {
   reduceEmailDialog,
   type EmailDialogState,
 } from "@/lib/medicare/worksheet-email-dialog";
-import { WORKSHEET_CONSENT_TEXT, WORKSHEET_CONSENT_VERSION } from "@/lib/medicare/worksheet-email";
+import { WORKSHEET_CONSENT_TEXT, WORKSHEET_CONSENT_VERSION, WorksheetEmailMessage } from "@/lib/medicare/worksheet-email";
 import {
   contactFields,
   DOC_HEADERS,
@@ -100,9 +100,7 @@ export function ClientWorksheetPrintDocument() {
       sendingRef.current = false;
       applyDialog({
         type: "success",
-        message:
-          message ||
-          "Sent to Leo Adaoag at Guardian Benefits Group. The site did not keep a copy. Leo may contact you by the phone or email you gave.",
+        message: message || WorksheetEmailMessage.sent,
       });
     } catch {
       sendingRef.current = false;
@@ -447,8 +445,8 @@ function EmailConsentDialog({
           </Dialog.Title>
           <Dialog.Description className="text-sm leading-relaxed text-[var(--brand-ink-soft)]">
             Email to agent sends everything on this worksheet (your contact details, date of birth, coverage
-            answers, prescriptions, doctors, and notes) to Leo Adaoag, a licensed insurance agent with Guardian
-            Benefits Group, at agent@freemedicaretools.com. It travels by regular email, with a PDF copy attached.
+            answers, prescriptions, doctors, and notes) to Leo Adaoag, a licensed insurance agent, at
+            agent@freemedicaretools.com. It travels by regular email, with a PDF copy attached.
             Don&apos;t include your Social Security number, Medicare number, or bank or card details. Sending is
             optional. You can call{" "}
             <a href="tel:+17026272605" className="font-medium text-[var(--brand-teal-deep)] underline underline-offset-4">
