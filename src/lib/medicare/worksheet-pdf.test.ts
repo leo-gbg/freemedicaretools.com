@@ -120,7 +120,7 @@ describe("renderWorksheetPdf", () => {
     assert.equal(text.includes("Nothing you typed was sent to or stored by the site."), false);
     assert.equal(
       WORKSHEET_CONSENT_TEXT,
-      "I agree that Leo Adaoag, a licensed insurance agent, may use what I share to compare Medicare plans for me, and may contact me about that by the email or phone number I gave. This is not an enrollment, and I don't have to buy anything.",
+      "By clicking Send to agent, I agree that Leo Adaoag, a licensed insurance agent, may use what I share to compare Medicare plans for me, and may contact me about that by the email or phone number I gave. This is not an enrollment, and I don't have to buy anything.",
     );
     assert.ok(text.includes("Generic OK"));
     assert.ok(text.includes("Brand only"));

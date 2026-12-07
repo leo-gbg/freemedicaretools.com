@@ -164,7 +164,7 @@ describe("worksheet email payload", () => {
     );
     assert.equal(
       WORKSHEET_CONSENT_TEXT,
-      "I agree that Leo Adaoag, a licensed insurance agent, may use what I share to compare Medicare plans for me, and may contact me about that by the email or phone number I gave. This is not an enrollment, and I don't have to buy anything.",
+      "By clicking Send to agent, I agree that Leo Adaoag, a licensed insurance agent, may use what I share to compare Medicare plans for me, and may contact me about that by the email or phone number I gave. This is not an enrollment, and I don't have to buy anything.",
     );
     assert.equal(WORKSHEET_CONSENT_TEXT.includes("Guardian Benefits Group"), false);
     assert.ok(mail.text.includes(`Consent text: "${WORKSHEET_CONSENT_TEXT}"`));

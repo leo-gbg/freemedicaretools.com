@@ -28,7 +28,7 @@ export const WORKSHEET_EMAIL_DISCLOSURE = [
 
 export const WORKSHEET_CONSENT_VERSION = "fmt-worksheet-consent-v1";
 export const WORKSHEET_CONSENT_TEXT =
-  "I agree that Leo Adaoag, a licensed insurance agent, may use what I share to compare Medicare plans for me, and may contact me about that by the email or phone number I gave. This is not an enrollment, and I don't have to buy anything.";
+  "By clicking Send to agent, I agree that Leo Adaoag, a licensed insurance agent, may use what I share to compare Medicare plans for me, and may contact me about that by the email or phone number I gave. This is not an enrollment, and I don't have to buy anything.";
 
 export const WorksheetEmailMessage = {
   sent: "Sent to Leo Adaoag. The site did not keep a copy. Leo may contact you by the phone or email you gave.",
