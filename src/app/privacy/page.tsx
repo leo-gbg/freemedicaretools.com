@@ -8,8 +8,8 @@ export const metadata: Metadata = {
   description: `How ${BRAND.domain} handles your information. The tools run in your browser. Email to agent sends the worksheet by regular email to Leo Adaoag. The website keeps no copy. Copies in the agent@ mailbox (Inbox, Sent, and Trash) are deleted within 14 days after they arrive.`,
 };
 
-/** Replace with the real publish date right before merge. Not a publish date yet. */
-const EFFECTIVE_DATE = "To be set at publish";
+/** Publish date approved by Leo on December 7, 2026. */
+const EFFECTIVE_DATE = "December 7, 2026";
 
 export default function PrivacyPage() {
   return (
