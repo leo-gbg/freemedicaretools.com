@@ -178,7 +178,6 @@ export function ClientWorksheetPrintDocument() {
           if (open) applyDialog({ type: "open" });
           else applyDialog({ type: "cancel" });
         }}
-        onConsent={(checked) => applyDialog({ type: "setConsent", checked })}
         onConfirm={confirmEmail}
       />
 
@@ -418,12 +417,10 @@ function PageThree({
 function EmailConsentDialog({
   dialog,
   onOpenChange,
-  onConsent,
   onConfirm,
 }: {
   dialog: EmailDialogState;
   onOpenChange: (open: boolean) => void;
-  onConsent: (checked: boolean) => void;
   onConfirm: () => void;
 }) {
   const sendDisabled = !canConfirmWorksheetEmail(dialog);
@@ -460,16 +457,6 @@ function EmailConsentDialog({
               Privacy
             </Link>
           </Dialog.Description>
-          <label className="flex items-start gap-3 text-left text-sm leading-relaxed text-[var(--brand-ink)]">
-            <input
-              type="checkbox"
-              className="mt-1 size-6 shrink-0 accent-[var(--brand-teal)]"
-              checked={dialog.consentChecked}
-              disabled={dialog.phase === "sending" || dialog.phase === "sent"}
-              onChange={(event) => onConsent(event.target.checked)}
-            />
-            <span>{WORKSHEET_CONSENT_TEXT}</span>
-          </label>
           </div>
           {dialog.message ? (
             <p
@@ -479,7 +466,10 @@ function EmailConsentDialog({
               {dialog.message}
             </p>
           ) : null}
-          <div className="flex shrink-0 flex-wrap justify-end gap-2 px-5 pt-2 pb-5">
+          {dialog.phase === "sent" ? null : (
+            <p className="px-5 pt-2 text-base leading-relaxed text-[var(--brand-ink)]">{WORKSHEET_CONSENT_TEXT}</p>
+          )}
+          <div className="flex shrink-0 flex-wrap justify-end gap-2 px-5 pt-3 pb-5">
             <Dialog.Close
               className={cn(buttonVariants({ size: "lg", variant: "outline" }))}
               disabled={dialog.phase === "sending"}
