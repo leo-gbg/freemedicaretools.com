@@ -71,14 +71,15 @@ export default function PrivacyPage() {
           </li>
           <li>
             The worksheet may ask for a Medicare number (MBI) and a Medicaid ID. Those answers
-            stay in this browser tab. They are not sent to us or stored on our server. We do not
-            ask for a Social Security number.
+            stay in this browser tab until you send the worksheet. We do not store them on our
+            server. We do not ask for a Social Security number.
           </li>
           <li>
             If you click Send to agent, the worksheet you entered
             (contact details, date of birth, coverage answers, prescriptions, doctors, and notes)
             is sent by regular email, with a PDF copy, to Leo Adaoag at agent@freemedicaretools.com.
-            A Medicare number (MBI) or Medicaid ID is not included in that email. The website
+            A Medicare number (MBI) or Medicaid ID is included in that email and PDF if you typed
+            one. The website
             doesn&apos;t store it. Copies in the agent@freemedicaretools.com mailbox (Inbox, Sent,
             and Trash) are deleted within 14 days after they arrive. Before then, Leo may copy what
             he needs to compare plans for you into our client records. If you become a client, we

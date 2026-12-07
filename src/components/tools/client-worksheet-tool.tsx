@@ -245,8 +245,8 @@ export function ClientWorksheetTool() {
             Your answers stay in this browser tab. They are erased when you close the tab, or when
             you clear the worksheet. If you choose Email to agent, they&apos;re emailed once to Leo
             Adaoag, a licensed agent; the site keeps no copy. A Medicare number (MBI) or Medicaid ID,
-            if you enter one, stays in this tab and on the printout you save. It is not included in
-            that email. Do not type a Social Security number in the notes.
+            if you enter one, is included in that email and PDF. Do not type a Social Security number
+            in the notes.
           </p>
         </div>
         <div className={`${cardClass} p-5`}>

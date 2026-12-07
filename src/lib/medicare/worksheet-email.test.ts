@@ -46,11 +46,13 @@ function sampleWorksheet(): ClientWorksheet {
   data.partAEffective = "2024-07-01";
   data.partBEffective = "2024-07-01";
   data.hasMedicare = true;
-  data.hasMedicaid = false;
   data.hasVaBenefits = false;
   data.hasSsi = false;
   data.hasMsp = false;
   data.hasExtraHelp = false;
+  data.mbi = "1EG4-TE5-MK73";
+  data.medicaidId = "MED-EXAMPLE-9";
+  data.hasMedicaid = true;
   data.gender = "Female";
   data.otherCoverageNotes = "Spouse plan ended last year";
   data.notesForAgent = "Fake test worksheet. No real client.";
@@ -192,6 +194,16 @@ describe("worksheet email payload", () => {
     assert.ok(mail.text.includes("Brand only"));
     assert.ok(mail.text.includes("Dr. Pat Example"));
     assert.ok(mail.text.includes("Must keep"));
+    assert.ok(mail.text.includes("Medicare number (MBI): 1EG4-TE5-MK73"));
+    assert.ok(mail.text.includes("Medicaid ID: MED-EXAMPLE-9"));
+    assert.equal(mail.text.includes("not included in this email"), false);
+    assert.equal(mail.text.includes("Do not include a Medicare number"), false);
+    const parsed = parseWorksheet(data);
+    assert.equal(parsed.ok, true);
+    if (parsed.ok) {
+      assert.equal(parsed.data.mbi, "1EG4-TE5-MK73");
+      assert.equal(parsed.data.medicaidId, "MED-EXAMPLE-9");
+    }
   });
 
   it("sends the override recipient only when WORKSHEET_EMAIL_TO is set", async () => {
