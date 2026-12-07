@@ -182,7 +182,11 @@ describe("worksheet email payload", () => {
     assert.ok(WORKSHEET_EMAIL_DISCLOSURE[1].includes("TTY 1-877-486-2048"));
     assert.equal(mail.text.includes(TPMO_DISCLAIMER), false);
     assert.ok(WORKSHEET_CONSENT_TEXT.includes("Leo Adaoag"));
-    assert.ok(WorksheetEmailMessage.sent.includes("Guardian Benefits Group"));
+    assert.equal(
+      WorksheetEmailMessage.sent,
+      "Sent to Leo Adaoag. The site did not keep a copy. Leo may contact you by the phone or email you gave.",
+    );
+    assert.equal(WorksheetEmailMessage.sent.includes("Guardian Benefits Group"), false);
     assert.ok(mail.text.includes("Examplevastatin"));
     assert.ok(mail.text.includes("Pretendpril"));
     assert.ok(mail.text.includes("Brand only"));
