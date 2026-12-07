@@ -242,11 +242,11 @@ export function ClientWorksheetTool() {
             Private by design
           </p>
           <p className="mt-2 text-base leading-relaxed text-white/85">
-            Nothing you type is posted to a server. A copy stays in this browser tab so the print
-            page can open. A Medicare number (MBI) or Medicaid ID, if you enter one, stays in this
-            tab and on the printout you save. It is not sent to us, not added to the email link, and
-            not put in the page address. Do not email medications, date of birth, a Medicare number,
-            a Medicaid ID, or VA details. Do not type a Social Security number in the notes.
+            Your answers stay in this browser tab. They are erased when you close the tab, or when
+            you clear the worksheet. If you choose Email to agent, they&apos;re emailed once to Leo
+            Adaoag, a licensed agent; the site keeps no copy. A Medicare number (MBI) or Medicaid ID,
+            if you enter one, stays in this tab and on the printout you save. It is not included in
+            that email. Do not type a Social Security number in the notes.
           </p>
         </div>
         <div className={`${cardClass} p-5`}>
@@ -267,7 +267,7 @@ export function ClientWorksheetTool() {
             Print
           </button>
           <p className="mt-3 text-sm text-[var(--brand-text-3)]">
-            The email button on the print page does not include this worksheet.
+            Email to agent on the print page emails this worksheet and a PDF to Leo Adaoag. The site keeps no copy.
           </p>
         </div>
         <div className={`${cardClass} p-5`} aria-live="polite">
