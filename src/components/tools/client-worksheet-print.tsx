@@ -2,35 +2,45 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { Dialog } from "@base-ui/react/dialog";
 import { Wordmark } from "@/components/wordmark";
 import { buttonVariants } from "@/components/ui/button";
 import { OfficialSourceNote } from "@/components/official-source";
 import { BRAND } from "@/lib/brand";
 import {
   loadWorksheet,
-  worksheetDisplayName,
   type ClientWorksheet,
   type WorksheetPrescription,
   type WorksheetProvider,
 } from "@/lib/medicare/client-worksheet";
 import {
-  WORKSHEET_CONSENT_TEXT,
-  WORKSHEET_CONSENT_VERSION,
-  WORKSHEET_EMAIL_DISCLOSURE,
-} from "@/lib/medicare/worksheet-email";
-import { worksheetLayout, worksheetTier, type WorksheetTier } from "@/lib/medicare/worksheet-layout";
+  canConfirmWorksheetEmail,
+  initialEmailDialog,
+  reduceEmailDialog,
+  type EmailDialogState,
+} from "@/lib/medicare/worksheet-email-dialog";
+import { WORKSHEET_CONSENT_TEXT, WORKSHEET_CONSENT_VERSION } from "@/lib/medicare/worksheet-email";
+import {
+  contactFields,
+  DOC_HEADERS,
+  medicaidBenefit,
+  medicareBenefit,
+  otherBenefits,
+  RX_HEADERS,
+  sheetIntro,
+  summaryCards,
+  summaryDetail,
+  WORKSHEET_BRING,
+  worksheetFooter,
+  worksheetRows,
+} from "@/lib/medicare/worksheet-sheet";
+import { worksheetTier, type WorksheetTier } from "@/lib/medicare/worksheet-layout";
 import { cn } from "@/lib/utils";
-
-const BRING = ["Medicare card", "Pill bottles or label photos", "Current plan cards", "Annual Notice of Change"];
-const PRINT_RETENTION =
-  "This page doesn't save what you type. If you choose Email to agent, your worksheet is emailed to Leo Adaoag; the site keeps no copy.";
 
 export function ClientWorksheetPrintDocument() {
   const [data, setData] = useState<ClientWorksheet | null>(null);
   const [ready, setReady] = useState(false);
-  const [emailState, setEmailState] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const [emailMessage, setEmailMessage] = useState("");
-  const [consentChecked, setConsentChecked] = useState(false);
+  const [dialog, setDialog] = useState<EmailDialogState>(initialEmailDialog);
   const sendingRef = useRef(false);
   const honeypotRef = useRef<HTMLInputElement>(null);
 
@@ -48,11 +58,19 @@ export function ClientWorksheetPrintDocument() {
     };
   }, []);
 
-  async function emailToAgent() {
-    if (!data || !consentChecked || sendingRef.current || emailState === "sent") return;
+  function applyDialog(action: Parameters<typeof reduceEmailDialog>[1]) {
+    setDialog((current) => reduceEmailDialog(current, action).state);
+  }
+
+  function confirmEmail() {
+    const result = reduceEmailDialog(dialog, { type: "confirm" });
+    setDialog(result.state);
+    if (result.post) void postWorksheetEmail();
+  }
+
+  async function postWorksheetEmail() {
+    if (!data || sendingRef.current) return;
     sendingRef.current = true;
-    setEmailState("sending");
-    setEmailMessage("");
     try {
       const response = await fetch("/api/worksheet-email", {
         method: "POST",
@@ -73,19 +91,25 @@ export function ClientWorksheetPrintDocument() {
       const message = typeof payload?.message === "string" ? payload.message.slice(0, 300) : "";
       if (!response.ok || !payload?.ok) {
         sendingRef.current = false;
-        setEmailState("error");
-        setEmailMessage(message || "We couldn't send the email. Please try again, or use Print / Save as PDF.");
+        applyDialog({
+          type: "error",
+          message: message || "We couldn't send the email. Please try again, or use Print / Save as PDF.",
+        });
         return;
       }
-      setEmailState("sent");
-      setEmailMessage(
-        message ||
+      sendingRef.current = false;
+      applyDialog({
+        type: "success",
+        message:
+          message ||
           "Sent to Leo Adaoag at Guardian Benefits Group. The site did not keep a copy. Leo may contact you by the phone or email you gave.",
-      );
+      });
     } catch {
       sendingRef.current = false;
-      setEmailState("error");
-      setEmailMessage("We couldn't send the email. Please try again, or use Print / Save as PDF.");
+      applyDialog({
+        type: "error",
+        message: "We couldn't send the email. Please try again, or use Print / Save as PDF.",
+      });
     }
   }
 
@@ -108,12 +132,9 @@ export function ClientWorksheetPrintDocument() {
     );
   }
 
-  const rxs = data.prescriptions.filter((row) => row.name.trim());
-  const docs = data.providers.filter((row) => row.name.trim() || row.practice.trim());
-  const genericCount = rxs.filter((row) => row.genericsOk).length;
-  const mustKeep = docs.filter((row) => row.mustKeep === true).length;
+  const rows = worksheetRows(data);
+  const { prescriptions: rxs, providers: docs, genericCount, mustKeep, layout } = rows;
   const prepared = data.completedAt || "—";
-  const layout = worksheetLayout(rxs, docs);
 
   return (
     <div className="client-worksheet-print-root bg-[#e7eeeb] px-4 py-6 print:bg-white print:p-0">
@@ -121,78 +142,47 @@ export function ClientWorksheetPrintDocument() {
         <Link href="/tools/client-worksheet" className="inline-flex min-h-12 items-center text-[var(--brand-teal-deep)]">
           ← Edit worksheet
         </Link>
-        <div className="flex max-w-xl flex-col items-stretch gap-3 sm:items-end">
-          <p className="text-left text-sm leading-relaxed text-[var(--brand-ink-soft)]">
-            <strong className="text-[var(--brand-ink)]">Before you send:</strong> Email to agent sends
-            everything on this worksheet (your contact details, date of birth, coverage answers,
-            prescriptions, doctors, and notes) to Leo Adaoag, a licensed insurance agent with Guardian
-            Benefits Group, at agent@freemedicaretools.com. It travels by regular email, with a PDF copy
-            attached. Don&apos;t include your Social Security number, Medicare number, or bank or card
-            details. Sending is optional. You can call{" "}
-            <a href="tel:+17026272605" className="font-medium text-[var(--brand-teal-deep)] underline underline-offset-4">
-              702-627-2605
-            </a>{" "}
-            (TTY 711) instead. Leo calls and texts personally, never with automated calls or texts.{" "}
-            <Link
-              href="/privacy"
-              className="inline-flex min-h-12 items-center font-medium text-[var(--brand-teal-deep)] underline underline-offset-4"
-            >
-              Privacy
-            </Link>
-          </p>
-          <label className="flex items-start gap-3 text-left text-sm leading-relaxed text-[var(--brand-ink)]">
-            <input
-              type="checkbox"
-              className="mt-1 size-6 shrink-0 accent-[var(--brand-teal)]"
-              checked={consentChecked}
-              onChange={(event) => setConsentChecked(event.target.checked)}
-            />
-            <span>{WORKSHEET_CONSENT_TEXT}</span>
-          </label>
-          <input
-            ref={honeypotRef}
-            type="text"
-            name="fmt_hp"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-            defaultValue=""
-            className="pointer-events-none absolute -left-[9999px] h-px w-px opacity-0"
-          />
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className={cn(buttonVariants({ size: "lg" }), "bg-[var(--brand-ink)] text-white hover:bg-[#163544]")}
-            >
-              Print / Save as PDF
-            </button>
-            <button
-              type="button"
-              onClick={emailToAgent}
-              disabled={!consentChecked || emailState === "sending" || emailState === "sent"}
-              className={cn(
-                buttonVariants({ size: "lg", variant: "outline" }),
-                "disabled:cursor-not-allowed disabled:opacity-60",
-              )}
-            >
-              {emailState === "sending" ? "Sending…" : "Email to agent"}
-            </button>
-          </div>
-          <OfficialSourceNote className="sm:text-right" />
-          {emailMessage ? (
-            <p
-              role="status"
-              className={cn(
-                "text-sm sm:text-right",
-                emailState === "error" ? "text-[var(--brand-red-text)]" : "text-[var(--brand-teal-deep)]",
-              )}
-            >
-              {emailMessage}
-            </p>
-          ) : null}
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className={cn(buttonVariants({ size: "lg" }), "bg-[var(--brand-ink)] text-white hover:bg-[#163544]")}
+          >
+            Print / Save as PDF
+          </button>
+          <button
+            type="button"
+            onClick={() => applyDialog({ type: "open" })}
+            disabled={dialog.phase === "sending" || dialog.phase === "sent"}
+            className={cn(
+              buttonVariants({ size: "lg", variant: "outline" }),
+              "disabled:cursor-not-allowed disabled:opacity-60",
+            )}
+          >
+            {dialog.phase === "sending" ? "Sending…" : dialog.phase === "sent" ? "Sent" : "Email to agent"}
+          </button>
         </div>
+        <OfficialSourceNote className="basis-full sm:basis-auto sm:text-right" />
       </div>
+      <input
+        ref={honeypotRef}
+        type="text"
+        name="fmt_hp"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        defaultValue=""
+        className="pointer-events-none absolute -left-[9999px] h-px w-px opacity-0"
+      />
+      <EmailConsentDialog
+        dialog={dialog}
+        onOpenChange={(open) => {
+          if (open) applyDialog({ type: "open" });
+          else applyDialog({ type: "cancel" });
+        }}
+        onConsent={(checked) => applyDialog({ type: "setConsent", checked })}
+        onConfirm={confirmEmail}
+      />
 
       <div className="mx-auto flex w-[8.5in] flex-col gap-8 print:gap-0">
         <PageOne
@@ -246,66 +236,53 @@ function PageOne({
   docCount: number;
   mustKeep: number;
 }) {
-  const goesBy = data.preferredName.trim();
+  const intro = sheetIntro(data);
+  const cards = summaryCards(data, { rxCount, genericCount, docCount, mustKeep });
+  const medicare = medicareBenefit(data, true);
+  const medicaid = medicaidBenefit(data, true);
   return (
     <article className={sheetClass}>
       <SheetHeader prepared={prepared} page={1} pageCount={pageCount} />
-      <h1 className="mt-2 font-[family-name:var(--font-display)] text-[1.7rem] leading-tight">
-        {worksheetDisplayName(data) || "Name"}
-      </h1>
-      <p className="mt-1 text-[13px] text-[var(--brand-ink-soft)]">
-        {goesBy ? `Goes by ${goesBy} · ` : ""}
-        Keep this page for yourself. A consult is optional.
-      </p>
+      <h1 className="mt-2 font-[family-name:var(--font-display)] text-[1.7rem] leading-tight">{intro.name}</h1>
+      <p className="mt-1 text-[13px] text-[var(--brand-ink-soft)]">{intro.line}</p>
 
       <div className="mt-2 grid grid-cols-4 gap-2">
-        <Summary
-          label="Medicare"
-          value={data.hasMedicare === true ? "Yes" : data.hasMedicare === false ? "No" : "—"}
-          detail={data.otherCoverageNotes}
-        />
-        <Summary
-          label="Location"
-          value={data.zip || "—"}
-          detail={[data.county, data.state].filter(Boolean).join(", ")}
-        />
-        <Summary label="Prescriptions" value={String(rxCount)} detail={`${genericCount} generic OK`} />
-        <Summary label="Must-keep doctors" value={`${mustKeep} of ${docCount}`} detail="See page 2" />
+        {cards.map((card) => (
+          <Summary
+            key={card.label}
+            label={card.label}
+            value={card.value}
+            detail={summaryDetail(data, card.label, { genericCount })}
+          />
+        ))}
       </div>
 
       <Section n={1} title="Name & contact">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-0.5 text-[13px]">
-          <Field label="First name" value={data.firstName} />
-          <Field label="Last name" value={data.lastName} />
-          <Field label="Preferred name" value={data.preferredName} />
-          <Field label="Phone" value={data.phone} />
-          <Field label="Email" value={data.email} />
-          <Field label="Date of birth" value={data.dateOfBirth} />
-          <Field label="Street address" value={[data.addressLine1, data.addressLine2].filter(Boolean).join(", ")} />
-          <Field label="County" value={data.county} />
-          <Field label="City" value={data.city} />
-          <Field label="State / ZIP" value={[data.state, data.zip].filter(Boolean).join(" ")} />
+          {contactFields(data).map((field) => (
+            <Field key={field.label} label={field.label} value={field.value} wide={field.wide} />
+          ))}
         </dl>
       </Section>
 
       <Section n={2} title="Your benefits" note="For your records">
         <div className="space-y-1.5">
-          <PaperQuestion label="Do you currently have Medicare?" value={data.hasMedicare}>
+          <PaperQuestion label={medicare.label} value={medicare.value}>
             <div className="grid grid-cols-2 gap-x-6 gap-y-0.5">
-              <Field label="Part A effective date (if yes)" value={data.partAEffective} />
-              <Field label="Part B effective date (if yes)" value={data.partBEffective} />
-              <Field label="MBI (if yes)" value={data.mbi} />
-              <Field label="Gender (if yes to Medicare or Medicaid)" value={data.gender} />
+              {medicare.fields.map((field) => (
+                <Field key={field.label} label={field.label} value={field.value} />
+              ))}
             </div>
           </PaperQuestion>
-          <PaperQuestion label="Do you currently have Medicaid?" value={data.hasMedicaid}>
-            <Field label="Medicaid ID (if yes)" value={data.medicaidId} />
+          <PaperQuestion label={medicaid.label} value={medicaid.value}>
+            {medicaid.fields.map((field) => (
+              <Field key={field.label} label={field.label} value={field.value} />
+            ))}
           </PaperQuestion>
           <div className="grid grid-cols-2 gap-x-6 gap-y-1 pt-1">
-            <PaperQuestion label="Do you have VA benefits?" value={data.hasVaBenefits} />
-            <PaperQuestion label="Supplemental Security Income (SSI)?" value={data.hasSsi} />
-            <PaperQuestion label="Medicare Savings Program (MSP)?" value={data.hasMsp} />
-            <PaperQuestion label="Extra Help from Social Security?" value={data.hasExtraHelp} />
+            {otherBenefits(data).map((question) => (
+              <PaperQuestion key={question.label} label={question.label} value={question.value} />
+            ))}
           </div>
           <Field label="Coverage notes" value={data.otherCoverageNotes} wide />
         </div>
@@ -318,7 +295,7 @@ function PageOne({
               If you request a consult, bring
             </h3>
             <ul className="mt-2 space-y-1.5 text-[13px]">
-              {BRING.map((item) => (
+              {WORKSHEET_BRING.map((item) => (
                 <li key={item} className="flex items-center gap-2">
                   <span className="inline-block size-3.5 rounded-[3px] border border-[var(--brand-ink)]" />
                   {item}
@@ -331,8 +308,7 @@ function PageOne({
       </div>
 
       <footer className="mt-2 shrink-0 border-t border-[var(--brand-line)] pt-1.5 text-[10px] leading-snug text-[var(--brand-text-3)]">
-        Made in your browser at {BRAND.domain}. {PRINT_RETENTION} {WORKSHEET_EMAIL_DISCLOSURE[0]}{" "}
-        {WORKSHEET_EMAIL_DISCLOSURE[1]}
+        {worksheetFooter(1)}
       </footer>
     </article>
   );
@@ -394,8 +370,7 @@ function PageTwo({
       </section>
 
       <footer className="mt-auto shrink-0 border-t border-[var(--brand-line)] pt-2 text-[10px] leading-snug text-[var(--brand-text-3)]">
-        Do not write a Social Security number here. A Medicare number belongs on page 1 only. Made in
-        your browser at {BRAND.domain}. {PRINT_RETENTION} {WORKSHEET_EMAIL_DISCLOSURE[0]}
+        {worksheetFooter(2)}
       </footer>
     </article>
   );
@@ -436,10 +411,100 @@ function PageThree({
       )}
 
       <footer className="mt-auto shrink-0 border-t border-[var(--brand-line)] pt-2 text-[10px] leading-snug text-[var(--brand-text-3)]">
-        Do not write a Social Security number here. A Medicare number belongs on page 1 only. Made in
-        your browser at {BRAND.domain}. {PRINT_RETENTION} {WORKSHEET_EMAIL_DISCLOSURE[0]}
+        {worksheetFooter(3)}
       </footer>
     </article>
+  );
+}
+
+function EmailConsentDialog({
+  dialog,
+  onOpenChange,
+  onConsent,
+  onConfirm,
+}: {
+  dialog: EmailDialogState;
+  onOpenChange: (open: boolean) => void;
+  onConsent: (checked: boolean) => void;
+  onConfirm: () => void;
+}) {
+  const sendDisabled = !canConfirmWorksheetEmail(dialog);
+  return (
+    <Dialog.Root
+      open={dialog.open}
+      onOpenChange={(open) => {
+        if (!open && dialog.phase === "sending") return;
+        onOpenChange(open);
+      }}
+      modal
+    >
+      <Dialog.Portal>
+        <Dialog.Backdrop className="no-print fixed inset-0 z-50 bg-[#0c2430]/50" />
+        <Dialog.Popup className="no-print fixed top-1/2 left-1/2 z-50 flex max-h-[min(100dvh-1.5rem,40rem)] w-[min(100%-1.5rem,36rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-2xl bg-white text-[var(--brand-ink)] shadow-xl outline-none">
+          <div className="flex flex-col gap-4 overflow-y-auto p-5">
+          <Dialog.Title className="font-[family-name:var(--font-display)] text-2xl leading-tight">
+            Before you send
+          </Dialog.Title>
+          <Dialog.Description className="text-sm leading-relaxed text-[var(--brand-ink-soft)]">
+            Email to agent sends everything on this worksheet (your contact details, date of birth, coverage
+            answers, prescriptions, doctors, and notes) to Leo Adaoag, a licensed insurance agent with Guardian
+            Benefits Group, at agent@freemedicaretools.com. It travels by regular email, with a PDF copy attached.
+            Don&apos;t include your Social Security number, Medicare number, or bank or card details. Sending is
+            optional. You can call{" "}
+            <a href="tel:+17026272605" className="font-medium text-[var(--brand-teal-deep)] underline underline-offset-4">
+              702-627-2605
+            </a>{" "}
+            (TTY 711) instead. Leo calls and texts personally, never with automated calls or texts.{" "}
+            <Link
+              href="/privacy"
+              className="font-medium text-[var(--brand-teal-deep)] underline underline-offset-4"
+            >
+              Privacy
+            </Link>
+          </Dialog.Description>
+          <label className="flex items-start gap-3 text-left text-sm leading-relaxed text-[var(--brand-ink)]">
+            <input
+              type="checkbox"
+              className="mt-1 size-6 shrink-0 accent-[var(--brand-teal)]"
+              checked={dialog.consentChecked}
+              disabled={dialog.phase === "sending" || dialog.phase === "sent"}
+              onChange={(event) => onConsent(event.target.checked)}
+            />
+            <span>{WORKSHEET_CONSENT_TEXT}</span>
+          </label>
+          </div>
+          {dialog.message ? (
+            <p
+              role={dialog.phase === "error" ? "alert" : "status"}
+              className={cn("px-5 text-sm", dialog.phase === "error" ? "text-[var(--brand-red-text)]" : "text-[var(--brand-teal-deep)]")}
+            >
+              {dialog.message}
+            </p>
+          ) : null}
+          <div className="flex shrink-0 flex-wrap justify-end gap-2 px-5 pt-2 pb-5">
+            <Dialog.Close
+              className={cn(buttonVariants({ size: "lg", variant: "outline" }))}
+              disabled={dialog.phase === "sending"}
+            >
+              {dialog.phase === "sent" ? "Close" : "Cancel"}
+            </Dialog.Close>
+            {dialog.phase === "sent" ? null : (
+              <button
+                type="button"
+                onClick={onConfirm}
+                disabled={sendDisabled}
+                className={cn(
+                  buttonVariants({ size: "lg" }),
+                  "bg-[var(--brand-ink)] text-white hover:bg-[#163544] disabled:cursor-not-allowed disabled:opacity-60",
+                )}
+              >
+                {dialog.phase === "sending" ? "Sending…" : "Send to agent"}
+              </button>
+            )}
+          </div>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 
@@ -474,11 +539,9 @@ function RxTable({
   return (
     <>
       <div className={cn(headRowClass, RX_COLS)}>
-        <span>#</span>
-        <span>Drug name</span>
-        <span>Dosage</span>
-        <span>How often</span>
-        <span>Generic</span>
+        {RX_HEADERS.map((header) => (
+          <span key={header}>{header}</span>
+        ))}
       </div>
       {all.map((row, index) => (
         <div key={row?.id ?? "rx-blank"} className={cn(rowClass, RX_COLS)} style={rowStyle(tier)}>
@@ -506,11 +569,9 @@ function DocTable({
   return (
     <>
       <div className={cn(headRowClass, DOC_COLS)}>
-        <span>Doctor</span>
-        <span>Practice / clinic</span>
-        <span>Specialty</span>
-        <span>City</span>
-        <span>Keep?</span>
+        {DOC_HEADERS.map((header) => (
+          <span key={header}>{header}</span>
+        ))}
       </div>
       {all.map((row) => (
         <div key={row?.id ?? "doc-blank"} className={cn(rowClass, DOC_COLS)} style={rowStyle(tier)}>

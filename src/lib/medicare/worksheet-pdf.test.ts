@@ -3,10 +3,10 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { OFFICIAL_SOURCE_SENTENCE } from "./official.ts";
 import { TPMO_DISCLAIMER } from "./tpmo.ts";
-import { WORKSHEET_EMAIL_DISCLOSURE } from "./worksheet-email.ts";
+import { WORKSHEET_CONSENT_TEXT, WORKSHEET_EMAIL_DISCLOSURE } from "./worksheet-email.ts";
 import { emptyWorksheet, type ClientWorksheet } from "./client-worksheet.ts";
 import { renderWorksheetPdf } from "./worksheet-pdf.ts";
-import { worksheetSummaryLines } from "./worksheet-email.ts";
+import { PRINT_RETENTION, WORKSHEET_IDENTIFIERS_EXCLUDED, WORKSHEET_NOT_STORED } from "./worksheet-sheet.ts";
 
 function sampleWorksheet(): ClientWorksheet {
   const data = emptyWorksheet();
@@ -25,11 +25,13 @@ function sampleWorksheet(): ClientWorksheet {
   data.partAEffective = "2024-07-01";
   data.partBEffective = "2024-07-01";
   data.hasMedicare = true;
-  data.hasMedicaid = false;
   data.hasVaBenefits = false;
   data.hasSsi = false;
   data.hasMsp = false;
   data.hasExtraHelp = false;
+  data.mbi = "1EG4-TE5-MK73";
+  data.medicaidId = "MED-EXAMPLE-9";
+  data.hasMedicaid = true;
   data.gender = "Female";
   data.otherCoverageNotes = "Spouse plan ended last year";
   data.notesForAgent = "Fake test worksheet. No real client.";
@@ -60,6 +62,10 @@ function sampleWorksheet(): ClientWorksheet {
 }
 
 /** pdfkit writes WinAnsi text as hex strings split by kerning adjustments. */
+function pdfPageCount(buffer: Buffer): number {
+  return buffer.toString("latin1").match(/\/Type\s*\/Page(?!s)/g)?.length ?? 0;
+}
+
 function pdfText(buffer: Buffer): string {
   const raw = buffer.toString("latin1");
   let text = "";
@@ -78,33 +84,78 @@ describe("renderWorksheetPdf", () => {
     const data = sampleWorksheet();
     const pdf = await renderWorksheetPdf(data);
     assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+    assert.equal(pdfPageCount(pdf), 2);
     const text = pdfText(pdf);
-    for (const line of worksheetSummaryLines(data)) {
-      if (!line) continue;
+    for (const line of [
+      "Name & contact",
+      "Your benefits",
+      "Prescriptions",
+      "Doctors & specialists",
+      "Notes",
+      "STATE / ZIP",
+      "NV 89101",
+      "Jordan Sample",
+      "Examplevastatin",
+      "Dr. Pat Example",
+      "DRUG NAME",
+      "PRACTICE / CLINIC",
+      WORKSHEET_NOT_STORED,
+      WORKSHEET_IDENTIFIERS_EXCLUDED,
+      WORKSHEET_EMAIL_DISCLOSURE[0],
+      WORKSHEET_EMAIL_DISCLOSURE[1],
+      OFFICIAL_SOURCE_SENTENCE,
+      "Page 1 of 2",
+      "Page 2 of 2",
+    ]) {
       assert.ok(text.includes(line), `missing PDF line: ${line}`);
     }
-    assert.ok(text.includes(OFFICIAL_SOURCE_SENTENCE));
-    assert.ok(text.includes(WORKSHEET_EMAIL_DISCLOSURE[0]));
-    assert.ok(text.includes(WORKSHEET_EMAIL_DISCLOSURE[1]));
+    assert.equal(text.includes("ZIP:"), false);
+    assert.equal(text.includes("1EG4-TE5-MK73"), false);
+    assert.equal(text.includes("MED-EXAMPLE-9"), false);
     assert.ok(text.includes("TTY 1-877-486-2048"));
     assert.equal(text.includes("Guardian Benefits Group"), false);
     assert.equal(text.includes("Powered by"), false);
     assert.equal(text.includes(TPMO_DISCLAIMER), false);
     assert.equal(text.includes("8 organizations"), false);
     assert.equal(text.includes("Nothing you typed was sent to or stored by the site."), false);
+    assert.equal(
+      WORKSHEET_CONSENT_TEXT,
+      "I agree that Leo Adaoag, a licensed insurance agent, may use what I share to compare Medicare plans for me, and may contact me about that by the email or phone number I gave. This is not an enrollment, and I don't have to buy anything.",
+    );
     assert.ok(text.includes("Generic OK"));
     assert.ok(text.includes("Brand only"));
     assert.ok(text.includes("Must keep"));
     assert.ok(text.includes("Flexible"));
   });
 
+  it("continues a long worksheet on page 3 without turning ZIP into a heading", async () => {
+    const data = sampleWorksheet();
+    data.prescriptions = Array.from({ length: 15 }, (_, index) => ({
+      id: `rx-${index}`,
+      name: `Exampledrug${index + 1}`,
+      dosage: "10 mg",
+      frequency: "daily",
+      genericsOk: index % 2 === 0,
+    }));
+    const pdf = await renderWorksheetPdf(data);
+    assert.equal(pdfPageCount(pdf), 3);
+    const text = pdfText(pdf);
+    assert.ok(text.includes("Page 1 of 3"));
+    assert.ok(text.includes("Page 3 of 3"));
+    assert.ok(text.includes("Exampledrug15"));
+    assert.ok(text.includes("Prescriptions, continued"));
+    assert.equal(text.includes("ZIP:"), false);
+  });
+
   it("keeps the print-page privacy note and does not add the TPMO disclaimer there", () => {
     const source = readFileSync(new URL("../../components/tools/client-worksheet-print.tsx", import.meta.url), "utf8");
-    const retention =
-      "This page doesn't save what you type. If you choose Email to agent, your worksheet is emailed to Leo Adaoag; the site keeps no copy.";
-    assert.ok(source.includes(retention));
+    const sheet = readFileSync(new URL("./worksheet-sheet.ts", import.meta.url), "utf8");
+    assert.ok(sheet.includes(PRINT_RETENTION));
+    assert.ok(source.includes("worksheetFooter"));
     assert.ok(source.includes("a licensed insurance agent with Guardian"));
-    assert.ok(source.includes("WORKSHEET_EMAIL_DISCLOSURE"));
+    assert.ok(source.includes("Send to agent"));
+    assert.ok(source.includes("Before you send"));
+    assert.equal(source.includes(">Before you send:</strong>"), false);
     assert.equal(source.includes("PoweredBy"), false);
     assert.equal(source.includes("Nothing you typed was sent to or stored by the site."), false);
     assert.ok(source.includes('name="fmt_hp"'));

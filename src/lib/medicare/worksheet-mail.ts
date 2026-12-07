@@ -9,6 +9,10 @@
  *   SMTP_PASSWORD=<mailbox password>
  *   WORKSHEET_EMAIL_FROM=agent@freemedicaretools.com
  *   WORKSHEET_AGENT_EMAIL=agent@freemedicaretools.com
+ *   WORKSHEET_EMAIL_CC=leo@guardianbg.com
+ * WORKSHEET_EMAIL_CC is comma-separated and defaults to leo@guardianbg.com.
+ * That address is the business mailbox. The visitor cannot change it, and
+ * their own address is never copied.
  * WORKSHEET_EMAIL_TO must stay unset in production. Never point it at a
  * personal inbox for real worksheet information. A preview inbox is allowed
  * only when NODE_ENV is not production, or WORKSHEET_EMAIL_PREVIEW=true.
@@ -24,6 +28,7 @@ import {
   agentFrom,
   agentRecipient,
   isEmail,
+  worksheetEmailCc,
   MailConfigError,
   smtpConfigured,
   worksheetEmailText,
@@ -34,6 +39,7 @@ import {
 
 export type WorksheetMail = {
   to: string;
+  cc?: string;
   from: string;
   replyTo?: string;
   subject: string;
@@ -68,9 +74,11 @@ export async function buildWorksheetMail(
 ): Promise<WorksheetMail> {
   const to = agentRecipient(env);
   const from = agentFrom(env);
+  const cc = worksheetEmailCc(env, data.email);
   const replyTo = isEmail(data.email) ? data.email : undefined;
   return {
     to,
+    cc: cc || undefined,
     from,
     replyTo,
     subject: WORKSHEET_EMAIL_SUBJECT,
@@ -88,6 +96,7 @@ export async function sendWorksheetMail(mail: WorksheetMail, env: MailEnv = proc
     await transporter.sendMail({
       from: mail.from,
       to: mail.to,
+      cc: mail.cc,
       replyTo: mail.replyTo,
       subject: mail.subject,
       text: mail.text,

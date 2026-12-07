@@ -17,6 +17,8 @@ import {
 } from "./client-worksheet";
 
 export const DEFAULT_AGENT_EMAIL = "agent@freemedicaretools.com";
+/** Leo's business Google Workspace mailbox. Not a personal inbox. */
+export const DEFAULT_WORKSHEET_EMAIL_CC = "leo@guardianbg.com";
 export const WORKSHEET_EMAIL_SUBJECT = "Medicare consult worksheet";
 export const WORKSHEET_PDF_FILENAME = "medicare-worksheet.pdf";
 
@@ -277,6 +279,27 @@ export function agentFrom(env: MailEnv): string {
   const chosen = (env.WORKSHEET_EMAIL_FROM ?? "").trim() || (env.SMTP_USER ?? "").trim() || DEFAULT_AGENT_EMAIL;
   if (!isEmail(chosen)) throw new MailConfigError();
   return chosen;
+}
+
+/**
+ * CC list from WORKSHEET_EMAIL_CC. Unset or blank uses the business mailbox.
+ * Visitor input cannot add an address. The visitor's own address is dropped.
+ * This does not use the WORKSHEET_EMAIL_TO production guard.
+ */
+export function worksheetEmailCc(env: MailEnv, visitorEmail?: string): string {
+  const configured = (env.WORKSHEET_EMAIL_CC ?? "").trim();
+  const source = configured || DEFAULT_WORKSHEET_EMAIL_CC;
+  const visitor = (visitorEmail ?? "").trim().toLowerCase();
+  const chosen: string[] = [];
+  for (const part of source.split(",")) {
+    const address = part.trim();
+    if (!address) continue;
+    if (!isEmail(address)) throw new MailConfigError();
+    if (visitor && address.toLowerCase() === visitor) continue;
+    if (chosen.some((item) => item.toLowerCase() === address.toLowerCase())) continue;
+    chosen.push(address);
+  }
+  return chosen.join(", ");
 }
 
 function show(value: string): string {
