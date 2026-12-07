@@ -103,6 +103,7 @@ describe("renderWorksheetPdf", () => {
     const retention =
       "This page doesn't save what you type. If you choose Email to agent, your worksheet is emailed to Leo Adaoag; the site keeps no copy.";
     assert.ok(source.includes(retention));
+    assert.ok(source.includes("a licensed insurance agent with Guardian"));
     assert.ok(source.includes("WORKSHEET_EMAIL_DISCLOSURE"));
     assert.equal(source.includes("PoweredBy"), false);
     assert.equal(source.includes("Nothing you typed was sent to or stored by the site."), false);
