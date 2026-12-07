@@ -159,7 +159,7 @@ describe("worksheet email payload", () => {
     }
     assert.ok(
       mail.text.startsWith(
-        `Consent: ${WORKSHEET_CONSENT_VERSION} checked by the visitor; request received at ${CONSENT_AT}.`,
+        `Consent: ${WORKSHEET_CONSENT_VERSION}, given when the visitor clicked Send to agent; request received at ${CONSENT_AT}.`,
       ),
     );
     assert.equal(

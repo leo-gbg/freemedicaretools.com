@@ -26,13 +26,13 @@ export const WORKSHEET_EMAIL_DISCLOSURE = [
   OFFICIAL_SOURCE_SENTENCE,
 ] as const;
 
-export const WORKSHEET_CONSENT_VERSION = "fmt-worksheet-consent-v1";
+export const WORKSHEET_CONSENT_VERSION = "fmt-worksheet-consent-v2";
 export const WORKSHEET_CONSENT_TEXT =
   "By clicking Send to agent, I agree that Leo Adaoag, a licensed insurance agent, may use what I share to compare Medicare plans for me, and may contact me about that by the email or phone number I gave. This is not an enrollment, and I don't have to buy anything.";
 
 export const WorksheetEmailMessage = {
   sent: "Sent to Leo Adaoag. The site did not keep a copy. Leo may contact you by the phone or email you gave.",
-  consent: "Please check the box to agree before sending, or use Print / Save as PDF instead.",
+  consent: "Click Send to agent to agree, or use Print / Save as PDF instead.",
   invalid: "Add your full name and a phone number, then try again.",
   tooLong: "Please shorten the worksheet and try again.",
   sensitive:
@@ -205,7 +205,7 @@ export function hasWorksheetConsent(payload: object): boolean {
 /** Server receipt time, ISO-8601 UTC. The label line is the consent record. */
 export function consentRecordLines(consentAt: string): string[] {
   return [
-    `Consent: ${WORKSHEET_CONSENT_VERSION} checked by the visitor; request received at ${consentAt}.`,
+    `Consent: ${WORKSHEET_CONSENT_VERSION}, given when the visitor clicked Send to agent; request received at ${consentAt}.`,
     `Consent text: "${WORKSHEET_CONSENT_TEXT}" Email and phone are not verified.`,
     "This worksheet is not a Scope of Appointment. Complete an SOA before discussing specific Medicare Advantage or Part D plans.",
   ];
