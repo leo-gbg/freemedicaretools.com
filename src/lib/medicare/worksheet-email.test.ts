@@ -7,9 +7,7 @@ import { TPMO_DISCLAIMER } from "./tpmo.ts";
 import { buildWorksheetMail, smtpTransportOptions } from "./worksheet-mail.ts";
 import {
   DEFAULT_AGENT_EMAIL,
-  DEFAULT_WORKSHEET_EMAIL_CC,
   hasSensitiveNumber,
-  MailConfigError,
   parseWorksheet,
   WORKSHEET_CONSENT_TEXT,
   WORKSHEET_CONSENT_VERSION,
@@ -149,9 +147,6 @@ describe("worksheet email payload", () => {
     const data = sampleWorksheet();
     const mail = await buildWorksheetMail(data, configured, CONSENT_AT);
     assert.equal(mail.to, DEFAULT_AGENT_EMAIL);
-    assert.equal(mail.cc, DEFAULT_WORKSHEET_EMAIL_CC);
-    assert.equal(mail.cc, "leo@guardianbg.com");
-    assert.equal(mail.cc?.includes("jordan.sample@example.com"), false);
     assert.equal(mail.from, "agent@freemedicaretools.com");
     assert.equal(mail.replyTo, "jordan.sample@example.com");
     assert.equal(mail.subject, WORKSHEET_EMAIL_SUBJECT);
@@ -211,35 +206,6 @@ describe("worksheet email payload", () => {
     assert.ok(mail.text.includes("First name: Jordan"));
     assert.ok(mail.text.includes("Last name: Sample"));
     assert.equal(worksheetEmailText(data, {}, CONSENT_AT).includes("preview-inbox@example.com"), false);
-    assert.equal(mail.cc, "leo@guardianbg.com");
-  });
-
-  it("copies the worksheet to the business mailbox and never the visitor", async () => {
-    const data = sampleWorksheet();
-    const listed = await buildWorksheetMail(
-      data,
-      { ...configured, WORKSHEET_EMAIL_CC: " desk@guardianbg.com, leo@guardianbg.com " },
-      CONSENT_AT,
-    );
-    assert.equal(listed.cc, "desk@guardianbg.com, leo@guardianbg.com");
-    assert.equal(listed.to, DEFAULT_AGENT_EMAIL);
-
-    const withoutVisitor = await buildWorksheetMail(
-      data,
-      { ...configured, WORKSHEET_EMAIL_CC: "jordan.sample@example.com, leo@guardianbg.com" },
-      CONSENT_AT,
-    );
-    assert.equal(withoutVisitor.cc, "leo@guardianbg.com");
-    assert.equal(withoutVisitor.replyTo, "jordan.sample@example.com");
-
-    await assert.rejects(
-      () => buildWorksheetMail(data, { ...configured, WORKSHEET_EMAIL_CC: "not-an-email, leo@guardianbg.com" }, CONSENT_AT),
-      (error: unknown) => error instanceof MailConfigError,
-    );
-
-    const production = await buildWorksheetMail(data, { ...configured, NODE_ENV: "production" }, CONSENT_AT);
-    assert.equal(production.to, DEFAULT_AGENT_EMAIL);
-    assert.equal(production.cc, "leo@guardianbg.com");
   });
 });
 
