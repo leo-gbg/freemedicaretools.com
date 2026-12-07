@@ -162,7 +162,13 @@ describe("worksheet email payload", () => {
         `Consent: ${WORKSHEET_CONSENT_VERSION} checked by the visitor; request received at ${CONSENT_AT}.`,
       ),
     );
+    assert.equal(
+      WORKSHEET_CONSENT_TEXT,
+      "I agree that Leo Adaoag, a licensed insurance agent, may use what I share to compare Medicare plans for me, and may contact me about that by the email or phone number I gave. This is not an enrollment, and I don't have to buy anything.",
+    );
+    assert.equal(WORKSHEET_CONSENT_TEXT.includes("Guardian Benefits Group"), false);
     assert.ok(mail.text.includes(`Consent text: "${WORKSHEET_CONSENT_TEXT}"`));
+    assert.equal(mail.text.includes("Guardian Benefits Group"), false);
     assert.ok(mail.text.includes("Email and phone are not verified."));
     assert.ok(
       mail.text.includes(
@@ -176,6 +182,7 @@ describe("worksheet email payload", () => {
     assert.ok(WORKSHEET_EMAIL_DISCLOSURE[1].includes("TTY 1-877-486-2048"));
     assert.equal(mail.text.includes(TPMO_DISCLAIMER), false);
     assert.ok(WORKSHEET_CONSENT_TEXT.includes("Leo Adaoag"));
+    assert.ok(WorksheetEmailMessage.sent.includes("Guardian Benefits Group"));
     assert.ok(mail.text.includes("Examplevastatin"));
     assert.ok(mail.text.includes("Pretendpril"));
     assert.ok(mail.text.includes("Brand only"));
