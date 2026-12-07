@@ -2,12 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { PoweredBy } from "@/components/powered-by";
 import { Wordmark } from "@/components/wordmark";
 import { buttonVariants } from "@/components/ui/button";
 import { OfficialSourceNote } from "@/components/official-source";
 import { BRAND } from "@/lib/brand";
-import { OFFICIAL_SOURCE_SENTENCE } from "@/lib/medicare/official";
 import {
   loadWorksheet,
   worksheetDisplayName,
@@ -15,7 +13,11 @@ import {
   type WorksheetPrescription,
   type WorksheetProvider,
 } from "@/lib/medicare/client-worksheet";
-import { WORKSHEET_CONSENT_TEXT, WORKSHEET_CONSENT_VERSION } from "@/lib/medicare/worksheet-email";
+import {
+  WORKSHEET_CONSENT_TEXT,
+  WORKSHEET_CONSENT_VERSION,
+  WORKSHEET_EMAIL_DISCLOSURE,
+} from "@/lib/medicare/worksheet-email";
 import { worksheetLayout, worksheetTier, type WorksheetTier } from "@/lib/medicare/worksheet-layout";
 import { cn } from "@/lib/utils";
 
@@ -329,9 +331,8 @@ function PageOne({
       </div>
 
       <footer className="mt-2 shrink-0 border-t border-[var(--brand-line)] pt-1.5 text-[10px] leading-snug text-[var(--brand-text-3)]">
-        Made in your browser at {BRAND.domain}. {PRINT_RETENTION}
-        Educational use only, not affiliated with or endorsed by the U.S. government or the federal Medicare program.{" "}
-        {OFFICIAL_SOURCE_SENTENCE}
+        Made in your browser at {BRAND.domain}. {PRINT_RETENTION} {WORKSHEET_EMAIL_DISCLOSURE[0]}{" "}
+        {WORKSHEET_EMAIL_DISCLOSURE[1]}
       </footer>
     </article>
   );
@@ -394,8 +395,7 @@ function PageTwo({
 
       <footer className="mt-auto shrink-0 border-t border-[var(--brand-line)] pt-2 text-[10px] leading-snug text-[var(--brand-text-3)]">
         Do not write a Social Security number here. A Medicare number belongs on page 1 only. Made in
-        your browser at {BRAND.domain}. {PRINT_RETENTION} Educational use only, not affiliated with
-        or endorsed by the U.S. government or the federal Medicare program.
+        your browser at {BRAND.domain}. {PRINT_RETENTION} {WORKSHEET_EMAIL_DISCLOSURE[0]}
       </footer>
     </article>
   );
@@ -437,8 +437,7 @@ function PageThree({
 
       <footer className="mt-auto shrink-0 border-t border-[var(--brand-line)] pt-2 text-[10px] leading-snug text-[var(--brand-text-3)]">
         Do not write a Social Security number here. A Medicare number belongs on page 1 only. Made in
-        your browser at {BRAND.domain}. {PRINT_RETENTION} Educational use only, not affiliated with
-        or endorsed by the U.S. government or the federal Medicare program.
+        your browser at {BRAND.domain}. {PRINT_RETENTION} {WORKSHEET_EMAIL_DISCLOSURE[0]}
       </footer>
     </article>
   );
@@ -566,9 +565,6 @@ function SheetHeader({
     <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--brand-ink)] pb-2">
       <div>
         <Wordmark className="h-8 sm:h-8" />
-        <p className="mt-1 text-[11px] text-[var(--brand-ink-soft)]">
-          <PoweredBy />
-        </p>
       </div>
       <p className="text-right text-[12px] leading-snug">
         <span className="block font-medium">Medicare Worksheet</span>

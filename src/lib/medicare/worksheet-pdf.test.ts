@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { OFFICIAL_SOURCE_SENTENCE } from "./official.ts";
 import { TPMO_DISCLAIMER } from "./tpmo.ts";
+import { WORKSHEET_EMAIL_DISCLOSURE } from "./worksheet-email.ts";
 import { emptyWorksheet, type ClientWorksheet } from "./client-worksheet.ts";
 import { renderWorksheetPdf } from "./worksheet-pdf.ts";
 import { worksheetSummaryLines } from "./worksheet-email.ts";
@@ -83,7 +84,11 @@ describe("renderWorksheetPdf", () => {
       assert.ok(text.includes(line), `missing PDF line: ${line}`);
     }
     assert.ok(text.includes(OFFICIAL_SOURCE_SENTENCE));
+    assert.ok(text.includes(WORKSHEET_EMAIL_DISCLOSURE[0]));
+    assert.ok(text.includes(WORKSHEET_EMAIL_DISCLOSURE[1]));
     assert.ok(text.includes("TTY 1-877-486-2048"));
+    assert.equal(text.includes("Guardian Benefits Group"), false);
+    assert.equal(text.includes("Powered by"), false);
     assert.equal(text.includes(TPMO_DISCLAIMER), false);
     assert.equal(text.includes("8 organizations"), false);
     assert.equal(text.includes("Nothing you typed was sent to or stored by the site."), false);
@@ -98,6 +103,8 @@ describe("renderWorksheetPdf", () => {
     const retention =
       "This page doesn't save what you type. If you choose Email to agent, your worksheet is emailed to Leo Adaoag; the site keeps no copy.";
     assert.ok(source.includes(retention));
+    assert.ok(source.includes("WORKSHEET_EMAIL_DISCLOSURE"));
+    assert.equal(source.includes("PoweredBy"), false);
     assert.equal(source.includes("Nothing you typed was sent to or stored by the site."), false);
     assert.ok(source.includes('name="fmt_hp"'));
     assert.equal(source.includes(TPMO_DISCLAIMER), false);
