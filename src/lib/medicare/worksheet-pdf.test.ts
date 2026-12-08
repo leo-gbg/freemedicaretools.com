@@ -115,7 +115,6 @@ describe("renderWorksheetPdf", () => {
     assert.equal(text.includes("Guardian Benefits Group"), false);
     assert.equal(text.includes("Powered by"), false);
     assert.equal(text.includes(TPMO_DISCLAIMER), false);
-    assert.equal(text.includes("8 organizations"), false);
     assert.equal(text.includes("Nothing you typed was sent to or stored by the site."), false);
     assert.equal(
       WORKSHEET_CONSENT_TEXT,

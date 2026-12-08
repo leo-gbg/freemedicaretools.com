@@ -148,11 +148,11 @@ describe("class page copy", () => {
     );
     assert.equal(
       CLASS_PAGE.tpmo,
-      "We do not offer every plan available in your area. Currently we represent 8 organizations which offer 50 products in your area. Please contact Medicare.gov or 1-800-MEDICARE to get information on all of your options.",
+      "We do not offer every plan available in your area. The number of organizations and products we represent varies by area. Please contact Medicare.gov or 1-800-MEDICARE to get information on all of your options.\nCall 702-627-2605 (TTY 711) and we'll tell you how many organizations and products we represent where you live.",
     );
     assert.equal(
       CLASS_PAGE.tpmoCounts,
-      "Counts are for Clark County, NV, 2027 plan year; counts vary by county. 1-800-MEDICARE is available 24 hours a day, 7 days a week (TTY 1-877-486-2048).",
+      "1-800-MEDICARE is available 24 hours a day, 7 days a week (TTY 1-877-486-2048).",
     );
     assert.doesNotMatch(CLASS_PAGE.tpmo, /SHIP/);
     assert.equal(

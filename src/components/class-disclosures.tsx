@@ -8,8 +8,7 @@ export function ClassDisclosures() {
       <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--brand-ink)]">
         Important information
       </h2>
-      <p>{CLASS_PAGE.tpmo}</p>
-      <p>{CLASS_PAGE.tpmoCounts}</p>
+      <p className="whitespace-pre-line">{`${CLASS_PAGE.tpmo}\n${CLASS_PAGE.tpmoCounts}`}</p>
       <p>{CLASS_PAGE.affiliation}</p>
       <p>
         {CLASS_PAGE.questionsLabel}{" "}

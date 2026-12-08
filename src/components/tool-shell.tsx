@@ -5,7 +5,7 @@ import { withAcronymTips } from "@/components/acronym-tip";
 import { OfficialSourceNote } from "@/components/official-source";
 import { DISCLAIMER } from "@/lib/medicare/constants";
 import { TOOL_OFFICIAL_LINKS } from "@/lib/medicare/official";
-import { TPMO_COUNTS, TPMO_DISCLAIMER } from "@/lib/medicare/tpmo";
+import { TPMO_TEXT } from "@/lib/medicare/tpmo";
 import type { ToolMeta } from "@/lib/medicare/tools";
 import { btnAmber, cardClass, consultMailto, toolPlacement } from "@/lib/visual";
 
@@ -85,8 +85,7 @@ export function ToolShell({
               Request a free consult
             </a>
           </div>
-          <p className="mt-4 text-base leading-relaxed text-white">{TPMO_DISCLAIMER}</p>
-          <p className="mt-2 text-base leading-relaxed text-white/90">{TPMO_COUNTS}</p>
+          <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-white">{TPMO_TEXT}</p>
         </aside>
       </div>
 

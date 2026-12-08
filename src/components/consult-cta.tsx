@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PoweredBy } from "@/components/powered-by";
-import { TPMO_COUNTS, TPMO_DISCLAIMER } from "@/lib/medicare/tpmo";
+import { TPMO_TEXT } from "@/lib/medicare/tpmo";
 import { btnAmber, btnOutline, consultMailto } from "@/lib/visual";
 import { cn } from "@/lib/utils";
 
@@ -49,8 +49,7 @@ export function ConsultCta({
         </a>{" "}
         (TTY 711).
       </p>
-      <p className="mt-4 max-w-3xl text-base leading-relaxed text-white">{TPMO_DISCLAIMER}</p>
-      <p className="mt-2 max-w-3xl text-base leading-relaxed text-white/90">{TPMO_COUNTS}</p>
+      <p className="mt-4 max-w-3xl whitespace-pre-line text-base leading-relaxed text-white">{TPMO_TEXT}</p>
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <a href={href} className={btnAmber}>
           {label}
