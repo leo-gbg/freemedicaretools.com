@@ -1,6 +1,6 @@
 /**
  * Shared worksheet sheet content for the print view and the emailed PDF.
- * The print page includes MBI and Medicaid ID. The email PDF does not.
+ * Both include a Medicare number (MBI) and Medicaid ID when the visitor typed them.
  */
 
 import { BRAND } from "../brand";
@@ -22,12 +22,6 @@ export const WORKSHEET_BRING = [
 
 export const PRINT_RETENTION =
   "This page doesn't save what you type. If you choose Email to agent, your worksheet is emailed to Leo Adaoag; the site keeps no copy.";
-
-export const WORKSHEET_NOT_STORED =
-  "Generated because the visitor clicked Email to agent. This file is not stored on the site.";
-
-export const WORKSHEET_IDENTIFIERS_EXCLUDED =
-  "Medicare number (MBI) and Medicaid ID are not included in this email.";
 
 export const RX_HEADERS = ["#", "Drug name", "Dosage", "How often", "Generic"] as const;
 export const DOC_HEADERS = ["Doctor", "Practice / clinic", "Specialty", "City", "Keep?"] as const;

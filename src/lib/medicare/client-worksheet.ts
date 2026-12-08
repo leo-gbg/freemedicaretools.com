@@ -2,9 +2,9 @@
  * Client Medicare consult worksheet.
  * Field keys are the sessionStorage shape and the print view.
  *
- * Answers stay in this browser tab (sessionStorage). They are not posted to a
- * server, written to a URL, or placed in the consult email. MBI and Medicaid ID
- * are collected only for the person's own printout. Never log them.
+ * Answers stay in this browser tab (sessionStorage) until Email to agent.
+ * That send includes a Medicare number (MBI) and Medicaid ID when the visitor
+ * typed them. The site does not store the worksheet. Never log these fields.
  */
 
 export const CLIENT_WORKSHEET_STORAGE_KEY = "fmt-client-worksheet-v2";

@@ -1,9 +1,11 @@
 /**
  * In-memory worksheet PDF drawn from the same sheet content as the print view.
  * Nothing is written to disk. pdfkit stays external so its standard fonts load.
- * MBI and Medicaid ID are left out. The header does not name an agency.
+ * A Medicare number (MBI) and Medicaid ID are included when the visitor typed them.
+ * The header does not name an agency.
  */
 
+import { join } from "node:path";
 import createPdf from "pdfkit";
 import { BRAND } from "../brand";
 import type { ClientWorksheet, WorksheetPrescription, WorksheetProvider } from "./client-worksheet";
@@ -21,9 +23,6 @@ import {
   summaryCards,
   summaryDetail,
   WORKSHEET_BRING,
-  WORKSHEET_IDENTIFIERS_EXCLUDED,
-  WORKSHEET_NOT_STORED,
-  worksheetFooter,
   worksheetRows,
   type SheetField,
   type YesNoQuestion,
@@ -33,11 +32,12 @@ import type { WorksheetTier } from "./worksheet-layout";
 const INK = "#0c2430";
 const SOFT = "#34505c";
 const TEXT3 = "#4a6470";
-const TEAL = "#1f6f63";
 const SURFACE = "#f8faf9";
 const LINE = "#dce6e2";
 const AMBER_TEXT = "#9a5b12";
 const AMBER_TINT = "#f3ebdd";
+
+const WORDMARK = join(process.cwd(), "public/brand/wordmark.png");
 
 const PAGE_W = 612;
 const PAGE_H = 792;
@@ -123,24 +123,17 @@ function drawPageOne(
   doc.font("Helvetica-Bold").fontSize(20).fillColor(INK).text(intro.name, MARGIN_X, y, { width: CONTENT_W });
   y = doc.y + 2;
   doc.font("Helvetica").fontSize(9).fillColor(SOFT).text(intro.line, MARGIN_X, y, { width: CONTENT_W });
-  y = doc.y + 3;
-  doc.font("Helvetica").fontSize(8.5).fillColor(SOFT).text(WORKSHEET_NOT_STORED, MARGIN_X, y, { width: CONTENT_W });
   y = doc.y + 8;
   y = drawSummaries(doc, y, summaryCards(data, counts), data, counts);
   y = drawSectionHeading(doc, y, 1, "Name & contact");
   y = drawFieldGrid(doc, y, contactFields(data));
   y = drawSectionHeading(doc, y + 4, 2, "Your benefits", "For your records");
-  y = drawQuestion(doc, y, medicareBenefit(data, false));
-  y = drawQuestion(doc, y, medicaidBenefit(data, false));
-  doc.font("Helvetica").fontSize(8).fillColor(SOFT).text(WORKSHEET_IDENTIFIERS_EXCLUDED, MARGIN_X + 10, y, {
-    width: CONTENT_W - 10,
-  });
-  y = doc.y + 6;
+  y = drawQuestion(doc, y, medicareBenefit(data, true));
+  y = drawQuestion(doc, y, medicaidBenefit(data, true));
   y = drawQuestionGrid(doc, y, otherBenefits(data));
   y = drawFieldGrid(doc, y, [{ label: "Coverage notes", value: data.otherCoverageNotes, wide: true }]);
   y += 6;
   drawBringAndConsult(doc, y);
-  drawFooter(doc, worksheetFooter(1));
 }
 
 function drawTablePage(
@@ -175,10 +168,9 @@ function drawTablePage(
   const notes = input.notes.trim().slice(0, 240) || " ";
   doc.font("Helvetica").fontSize(10).fillColor(INK).text(notes, MARGIN_X, y, { width: CONTENT_W });
   if (input.tier.noteLine) {
-    const lineY = Math.min(doc.y + 10, PAGE_H - 78);
+    const lineY = Math.min(doc.y + 10, PAGE_H - 36);
     doc.moveTo(MARGIN_X, lineY).lineTo(MARGIN_X + CONTENT_W, lineY).strokeColor(LINE).lineWidth(0.6).stroke();
   }
-  drawFooter(doc, worksheetFooter(2));
 }
 
 function drawContinuedPage(
@@ -204,22 +196,21 @@ function drawContinuedPage(
     y = drawSectionHeading(doc, y, 4, "Doctors & specialists, continued");
     drawDocTable(doc, y, input.providers, tier, false);
   }
-  drawFooter(doc, worksheetFooter(3));
 }
 
 function drawHeader(doc: PDFKit.PDFDocument, prepared: string, page: number, pageCount: number): number {
-  const y = 28;
-  doc.font("Helvetica-Bold").fontSize(13).fillColor(TEAL).text("freemedicaretools", MARGIN_X, y, { lineBreak: false });
-  doc.font("Helvetica-Bold").fontSize(11).fillColor(INK).text("Medicare Worksheet", MARGIN_X, y, {
+  const y = 24;
+  doc.image(WORDMARK, MARGIN_X, y, { height: 28 });
+  doc.font("Helvetica-Bold").fontSize(11).fillColor(INK).text("Medicare Worksheet", MARGIN_X, y + 2, {
     width: CONTENT_W,
     align: "right",
     lineBreak: false,
   });
-  doc.font("Helvetica").fontSize(8).fillColor(TEXT3).text(`Prepared ${prepared || "—"} · Page ${page} of ${pageCount}`, MARGIN_X, y + 14, {
+  doc.font("Helvetica").fontSize(8).fillColor(TEXT3).text(`Prepared ${prepared || "—"} · Page ${page} of ${pageCount}`, MARGIN_X, y + 16, {
     width: CONTENT_W,
     align: "right",
   });
-  const rule = y + 28;
+  const rule = y + 36;
   doc.moveTo(MARGIN_X, rule).lineTo(MARGIN_X + CONTENT_W, rule).strokeColor(INK).lineWidth(1).stroke();
   return rule + 10;
 }
@@ -295,8 +286,11 @@ function drawField(doc: PDFKit.PDFDocument, x: number, y: number, width: number,
     width,
     lineBreak: false,
   });
-  doc.font("Helvetica-Bold").fontSize(9).fillColor(INK);
-  doc.text(clip(doc, field.value, width) || " ", x, y + 9, { width, lineBreak: false });
+  const value = field.value.trim();
+  if (value) {
+    doc.font("Helvetica-Bold").fontSize(9).fillColor(INK);
+    doc.text(clip(doc, value, width), x, y + 9, { width, lineBreak: false });
+  }
   doc.moveTo(x, y + 21).lineTo(x + width, y + 21).strokeColor(LINE).lineWidth(0.6).stroke();
 }
 
@@ -304,8 +298,7 @@ function drawQuestion(doc: PDFKit.PDFDocument, y: number, question: YesNoQuestio
   drawYesNo(doc, MARGIN_X, y, CONTENT_W, question.label, question.value);
   let cursor = y + 14;
   if (question.fields.length > 0) {
-    doc.moveTo(MARGIN_X + 8, cursor).lineTo(MARGIN_X + 8, cursor + question.fields.length * 12).strokeColor(LINE).lineWidth(0.6).stroke();
-    cursor = drawFieldGrid(doc, cursor, question.fields.map((field) => ({ ...field })));
+    cursor = drawFieldGrid(doc, cursor, question.fields);
   }
   return cursor + 2;
 }
@@ -459,15 +452,4 @@ function drawTableRow(
   const line = y + pad * 2 + 10;
   doc.moveTo(MARGIN_X, line).lineTo(MARGIN_X + CONTENT_W, line).strokeColor(LINE).lineWidth(0.4).stroke();
   return line;
-}
-
-function drawFooter(doc: PDFKit.PDFDocument, text: string) {
-  const saved = doc.page.margins.bottom;
-  doc.page.margins.bottom = 0;
-  doc.font("Helvetica").fontSize(7).fillColor(TEXT3);
-  const height = doc.heightOfString(text, { width: CONTENT_W });
-  const y = PAGE_H - 16 - height;
-  doc.moveTo(MARGIN_X, y - 4).lineTo(MARGIN_X + CONTENT_W, y - 4).strokeColor(LINE).lineWidth(0.5).stroke();
-  doc.text(text, MARGIN_X, y, { width: CONTENT_W });
-  doc.page.margins.bottom = saved;
 }

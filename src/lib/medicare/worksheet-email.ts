@@ -26,13 +26,13 @@ export const WORKSHEET_EMAIL_DISCLOSURE = [
   OFFICIAL_SOURCE_SENTENCE,
 ] as const;
 
-export const WORKSHEET_CONSENT_VERSION = "fmt-worksheet-consent-v1";
+export const WORKSHEET_CONSENT_VERSION = "fmt-worksheet-consent-v2";
 export const WORKSHEET_CONSENT_TEXT =
   "By clicking Send to agent, I agree that Leo Adaoag, a licensed insurance agent, may use what I share to compare Medicare plans for me, and may contact me about that by the email or phone number I gave. This is not an enrollment, and I don't have to buy anything.";
 
 export const WorksheetEmailMessage = {
   sent: "Sent to Leo Adaoag. The site did not keep a copy. Leo may contact you by the phone or email you gave.",
-  consent: "Please check the box to agree before sending, or use Print / Save as PDF instead.",
+  consent: "Click Send to agent to agree, or use Print / Save as PDF instead.",
   invalid: "Add your full name and a phone number, then try again.",
   tooLong: "Please shorten the worksheet and try again.",
   sensitive:
@@ -63,6 +63,8 @@ const LINE_LIMIT = {
   partBEffective: 40,
   gender: 40,
   completedAt: 160,
+  mbi: 20,
+  medicaidId: 40,
 };
 
 const NOTE_LIMIT = {
@@ -96,9 +98,13 @@ export function isEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 200;
 }
 
-/** Medicare numbers and SSNs are not put in the email. Phone numbers and dates do not match. */
+/** An SSN, or a Medicare number typed outside the MBI field. Phone numbers and dates do not match. */
 export function hasSensitiveNumber(value: string): boolean {
   return SSN.test(value) || MBI.test(value.toUpperCase());
+}
+
+function hasSocialSecurityNumber(value: string): boolean {
+  return SSN.test(value);
 }
 
 export function isHoneypot(payload: unknown): boolean {
@@ -116,7 +122,7 @@ export function parseWorksheet(input: unknown): WorksheetParseResult {
   const data = emptyWorksheet();
 
   for (const key of Object.keys(LINE_LIMIT) as (keyof typeof LINE_LIMIT)[]) {
-    const parsed = readText(raw[key], LINE_LIMIT[key], true);
+    const parsed = readText(raw[key], LINE_LIMIT[key], true, key === "mbi" || key === "medicaidId");
     if (!parsed.ok) return parsed;
     data[key] = parsed.value;
   }
@@ -166,6 +172,8 @@ export function worksheetSummaryLines(data: ClientWorksheet): string[] {
     `Date of birth: ${show(data.dateOfBirth)}`,
     `Part A effective date: ${show(data.partAEffective)}`,
     `Part B effective date: ${show(data.partBEffective)}`,
+    `Medicare number (MBI): ${show(data.mbi)}`,
+    `Medicaid ID: ${show(data.medicaidId)}`,
     "",
     "YOUR BENEFITS",
     `Medicare: ${yesNo(data.hasMedicare)}`,
@@ -176,7 +184,6 @@ export function worksheetSummaryLines(data: ClientWorksheet): string[] {
     `Extra Help: ${yesNo(data.hasExtraHelp)}`,
     `Gender: ${show(data.gender)}`,
     `Other coverage notes: ${show(data.otherCoverageNotes)}`,
-    "Medicare number (MBI) and Medicaid ID are not included in this email.",
     "",
     "PRESCRIPTIONS",
   ];
@@ -205,7 +212,7 @@ export function hasWorksheetConsent(payload: object): boolean {
 /** Server receipt time, ISO-8601 UTC. The label line is the consent record. */
 export function consentRecordLines(consentAt: string): string[] {
   return [
-    `Consent: ${WORKSHEET_CONSENT_VERSION} checked by the visitor; request received at ${consentAt}.`,
+    `Consent: ${WORKSHEET_CONSENT_VERSION}, given when the visitor clicked Send to agent; request received at ${consentAt}.`,
     `Consent text: "${WORKSHEET_CONSENT_TEXT}" Email and phone are not verified.`,
     "This worksheet is not a Scope of Appointment. Complete an SOA before discussing specific Medicare Advantage or Part D plans.",
   ];
@@ -224,7 +231,7 @@ export function worksheetEmailText(data: ClientWorksheet, env: MailEnv, consentA
     "",
     "The worksheet is included below and in the attached PDF.",
     `${BRAND.domain} does not store the worksheet or the PDF.`,
-    "Do not include a Medicare number (MBI) or Social Security number.",
+    "Do not include a Social Security number.",
     "",
     ...worksheetSummaryLines(data),
     "",
@@ -319,12 +326,14 @@ function readText(
   value: unknown,
   max: number,
   singleLine: boolean,
+  allowMedicareNumber = false,
 ): { ok: true; value: string } | { ok: false; error: WorksheetParseError } {
   if (value == null || value === "") return { ok: true, value: "" };
   if (typeof value !== "string") return { ok: false, error: "invalid" };
   const cleaned = cleanText(value, singleLine);
   if (cleaned.length > max) return { ok: false, error: "tooLong" };
-  if (hasSensitiveNumber(cleaned)) return { ok: false, error: "sensitive" };
+  const blocked = allowMedicareNumber ? hasSocialSecurityNumber(cleaned) : hasSensitiveNumber(cleaned);
+  if (blocked) return { ok: false, error: "sensitive" };
   return { ok: true, value: cleaned };
 }
 

@@ -6,7 +6,7 @@ import { TPMO_DISCLAIMER } from "./tpmo.ts";
 import { WORKSHEET_CONSENT_TEXT, WORKSHEET_EMAIL_DISCLOSURE } from "./worksheet-email.ts";
 import { emptyWorksheet, type ClientWorksheet } from "./client-worksheet.ts";
 import { renderWorksheetPdf } from "./worksheet-pdf.ts";
-import { PRINT_RETENTION, WORKSHEET_IDENTIFIERS_EXCLUDED, WORKSHEET_NOT_STORED } from "./worksheet-sheet.ts";
+import { PRINT_RETENTION } from "./worksheet-sheet.ts";
 
 function sampleWorksheet(): ClientWorksheet {
   const data = emptyWorksheet();
@@ -99,20 +99,19 @@ describe("renderWorksheetPdf", () => {
       "Dr. Pat Example",
       "DRUG NAME",
       "PRACTICE / CLINIC",
-      WORKSHEET_NOT_STORED,
-      WORKSHEET_IDENTIFIERS_EXCLUDED,
-      WORKSHEET_EMAIL_DISCLOSURE[0],
-      WORKSHEET_EMAIL_DISCLOSURE[1],
-      OFFICIAL_SOURCE_SENTENCE,
+      "1EG4-TE5-MK73",
+      "MED-EXAMPLE-9",
       "Page 1 of 2",
       "Page 2 of 2",
     ]) {
       assert.ok(text.includes(line), `missing PDF line: ${line}`);
     }
     assert.equal(text.includes("ZIP:"), false);
-    assert.equal(text.includes("1EG4-TE5-MK73"), false);
-    assert.equal(text.includes("MED-EXAMPLE-9"), false);
-    assert.ok(text.includes("TTY 1-877-486-2048"));
+    assert.equal(text.includes("Generated because the visitor clicked Email to agent"), false);
+    assert.equal(text.includes("Made in your browser"), false);
+    assert.equal(text.includes("This page doesn't save what you type"), false);
+    assert.equal(text.includes(WORKSHEET_EMAIL_DISCLOSURE[0]), false);
+    assert.equal(text.includes(OFFICIAL_SOURCE_SENTENCE), false);
     assert.equal(text.includes("Guardian Benefits Group"), false);
     assert.equal(text.includes("Powered by"), false);
     assert.equal(text.includes(TPMO_DISCLAIMER), false);
