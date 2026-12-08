@@ -1,4 +1,4 @@
-import { LICENSED_STATES_SENTENCE } from "./licensed-states";
+import { LICENSED_STATES } from "./licensed-states";
 import { TPMO_COUNTS, TPMO_DISCLAIMER } from "./medicare/tpmo";
 
 /**
@@ -78,7 +78,7 @@ export const CLASS_PAGE = {
   tpmo: TPMO_DISCLAIMER,
   tpmoCounts: TPMO_COUNTS,
   affiliation:
-    `Not affiliated with or endorsed by the U.S. government or the federal Medicare program. ${LICENSED_STATES_SENTENCE} · NPN 21173691`,
+    `Not affiliated with or endorsed by the U.S. government or the federal Medicare program. ${LICENSED_STATES}. · NPN 21173691`,
   questionsLabel: "Questions:",
   phoneDisplay: "702-627-2605",
   phoneHref: "tel:+17026272605",
