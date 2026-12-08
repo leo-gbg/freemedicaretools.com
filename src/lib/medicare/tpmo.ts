@@ -1,7 +1,5 @@
 /**
- * Standardized TPMO disclaimer (42 CFR 422.2267(e)(41) / 423.2267(e)(41), as amended eff. June 1, 2026).
- * Counts are given at the point of contact (calls, emails, SOA).
- * Do not add a SHIP clause. The current statement is the required text.
+ * General TPMO statement (42 CFR 422.2267(e)(41) / 423.2267(e)(41)). Counts are omitted because clients come from many areas; approved by Leo with Pinnacle compliance, Dec 8, 2026. Counts for the person's area are given on sales calls before benefits are discussed, and in emails. Do not add a SHIP clause.
  */
 const TPMO_AREA =
   "We do not offer every plan available in your area. The number of organizations and products we represent varies by area. Please contact Medicare.gov or 1-800-MEDICARE to get information on all of your options.";
