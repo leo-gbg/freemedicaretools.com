@@ -11,15 +11,15 @@ describe("licensed states", () => {
   it("uses the compliance list, with the Idaho caveat and no state count", () => {
     assert.equal(
       LICENSED_STATES,
-      "Licensed in NV, CA, TX, HI, UT, ID (ID licensed to Leopoldo Adaoag)",
+      "Licensed in NV, CA, TX, HI, UT, ID",
     );
     assert.equal(
       BROKERAGE_FOOTER_LINE,
-      "Guardian Benefits Group, an independent insurance brokerage · Leo Adaoag, MBA, RSSA®, licensed insurance agent · NPN 21173691 · Licensed in NV, CA, TX, HI, UT, ID (ID licensed to Leopoldo Adaoag) · 702-627-2605 (TTY 711)",
+      "Guardian Benefits Group, an independent insurance brokerage · Leo Adaoag, MBA, RSSA®, licensed insurance agent · NPN 21173691 · Licensed in NV, CA, TX, HI, UT, ID · 702-627-2605 (TTY 711)",
     );
     assert.equal(
       LICENSED_STATES_SENTENCE,
-      "Licensed in NV, CA, TX, HI, UT and ID (ID licensed to Leopoldo Adaoag)",
+      "Licensed in NV, CA, TX, HI, UT and ID",
     );
     assert.doesNotMatch(LICENSED_STATES, /\(health\)/);
     assert.doesNotMatch(LICENSED_STATES_SENTENCE, /\(health\)/);
