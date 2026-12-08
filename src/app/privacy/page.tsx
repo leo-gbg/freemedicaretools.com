@@ -5,7 +5,7 @@ import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: `How ${BRAND.domain} handles your information. The tools run in your browser. Email to agent sends the worksheet by regular email to Leo Adaoag. The website keeps no copy. Copies in the agent@ mailbox (Inbox, Sent, and Trash) are deleted within 14 days after they arrive.`,
+  description: `How ${BRAND.domain} handles your information. The tools run in your browser. Email to agent sends the worksheet by regular email to Leo Adaoag. The website keeps no copy. Leo deletes copies in the agent@ mailbox (Inbox, Sent, and Trash) within 14 days after they arrive.`,
 };
 
 /** Last published date. Leo confirms the actual publish date at merge. */
@@ -22,8 +22,8 @@ export default function PrivacyPage() {
           tab unless you click Send to agent. That sends them, including a Medicare number (MBI) or
           Medicaid ID if you typed one, by regular email to Leo Adaoag, a licensed insurance agent
           with Guardian Benefits Group. The website
-          itself keeps no copy. Copies in the agent@freemedicaretools.com mailbox (Inbox, Sent, and
-          Trash) are deleted within 14 days after they arrive. Leo may keep what he needs to
+          itself keeps no copy. Leo deletes copies in the agent@freemedicaretools.com mailbox (Inbox, Sent, and
+          Trash) within 14 days after they arrive. Leo may keep what he needs to
           compare plans for you in our client records (see section 4). If you email us any other
           way, we get what you choose to send.
         </p>
@@ -81,14 +81,18 @@ export default function PrivacyPage() {
             is sent by regular email, with a PDF copy, to Leo Adaoag at agent@freemedicaretools.com.
             A Medicare number (MBI) or Medicaid ID is included in that email and PDF if you typed
             one. The website
-            doesn&apos;t store it. Copies in the agent@freemedicaretools.com mailbox (Inbox, Sent,
-            and Trash) are deleted within 14 days after they arrive. Before then, Leo may copy what
+            doesn&apos;t store it. Leo deletes copies in the agent@freemedicaretools.com mailbox (Inbox, Sent,
+            and Trash) within 14 days after they arrive. Before then, he may copy what
             he needs to compare plans for you into our client records. If you become a client, we
             keep those records for as long as the law and our insurance company contracts require.
             If you don&apos;t, we delete them within 1 year of our last contact. Please don&apos;t
             type a Social Security number or bank or card details anywhere on the worksheet.
           </li>
         </ul>
+        <p>
+          If you agreed to texts, we keep a record of that consent in our client records for as
+          long as we need it to show you agreed, even if you don&apos;t become a client.
+        </p>
       </LegalSection>
 
       <LegalSection n={5} title="The AEP checklist">

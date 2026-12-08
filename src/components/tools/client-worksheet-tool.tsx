@@ -243,7 +243,7 @@ export function ClientWorksheetTool() {
           </p>
           <p className="mt-2 text-base leading-relaxed text-white/85">
             Your answers stay in this browser tab. They are erased when you close the tab, or when
-            you clear the worksheet. If you choose Email to agent, they&apos;re emailed once to Leo
+            you clear the worksheet. If you choose Send to agent, they&apos;re emailed once to Leo
             Adaoag, a licensed agent; the site keeps no copy. A Medicare number (MBI) or Medicaid ID,
             if you enter one, is included in that email and PDF. Do not type a Social Security number
             in the notes.
@@ -267,7 +267,7 @@ export function ClientWorksheetTool() {
             Print
           </button>
           <p className="mt-3 text-sm text-[var(--brand-text-3)]">
-            Email to agent on the print page emails this worksheet and a PDF to Leo Adaoag. The site keeps no copy.
+            Send to agent on the print page emails this worksheet and a PDF to Leo Adaoag. The site keeps no copy.
           </p>
         </div>
         <div className={`${cardClass} p-5`} aria-live="polite">

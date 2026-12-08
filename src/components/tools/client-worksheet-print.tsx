@@ -185,7 +185,7 @@ export function ClientWorksheetPrintDocument() {
               "disabled:cursor-not-allowed disabled:opacity-60",
             )}
           >
-            {dialog.phase === "sending" ? "Sending…" : dialog.phase === "sent" ? "Sent" : "Email to agent"}
+            {dialog.phase === "sending" ? "Sending…" : dialog.phase === "sent" ? "Sent" : "Send to agent"}
           </button>
         </div>
         <OfficialSourceNote className="basis-full sm:basis-auto sm:text-right" />

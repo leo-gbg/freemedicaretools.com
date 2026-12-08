@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Figtree, Newsreader } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { BRAND } from "@/lib/brand";
-import { LICENSED_STATES, licensedStateCodes } from "@/lib/licensed-states";
+import { LICENSED_STATES, LICENSED_STATES_SENTENCE, licensedStateCodes } from "@/lib/licensed-states";
 import "./globals.css";
 
 const display = Newsreader({
@@ -60,7 +60,7 @@ const organizationJsonLd = {
     name: BRAND.poweredBy,
     url: BRAND.agencyUrl,
     telephone: "+1-702-627-2605",
-    description: `An independent insurance brokerage. Insurance is offered through Leo Adaoag, a licensed insurance agent. ${LICENSED_STATES}.`,
+    description: `An independent insurance brokerage. Insurance is offered through Leo Adaoag, a licensed insurance agent. ${LICENSED_STATES_SENTENCE}.`,
     areaServed: licensedStateCodes().map((code) => ({ "@type": "State", name: code })),
   },
 };
