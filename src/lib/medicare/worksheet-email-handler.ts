@@ -1,5 +1,5 @@
 /**
- * Request checks for Email to agent. Logs event names only — never the body,
+ * Request checks for Send to agent. Logs event names only — never the body,
  * the PDF, or addresses from the worksheet.
  */
 

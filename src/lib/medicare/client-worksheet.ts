@@ -2,7 +2,7 @@
  * Client Medicare consult worksheet.
  * Field keys are the sessionStorage shape and the print view.
  *
- * Answers stay in this browser tab (sessionStorage) until Email to agent.
+ * Answers stay in this browser tab (sessionStorage) until Send to agent.
  * That send includes a Medicare number (MBI) and Medicaid ID when the visitor
  * typed them. The site does not store the worksheet. Never log these fields.
  */
