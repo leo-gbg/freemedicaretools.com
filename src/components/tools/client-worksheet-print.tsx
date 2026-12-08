@@ -7,6 +7,7 @@ import { Wordmark } from "@/components/wordmark";
 import { buttonVariants } from "@/components/ui/button";
 import { OfficialSourceNote } from "@/components/official-source";
 import { BRAND } from "@/lib/brand";
+import { hasTenDigitPhone } from "@/lib/format";
 import {
   loadWorksheet,
   type ClientWorksheet,
@@ -19,7 +20,14 @@ import {
   reduceEmailDialog,
   type EmailDialogState,
 } from "@/lib/medicare/worksheet-email-dialog";
-import { WORKSHEET_CONSENT_TEXT, WORKSHEET_CONSENT_VERSION, WorksheetEmailMessage } from "@/lib/medicare/worksheet-email";
+import {
+  WORKSHEET_CONSENT_TEXT,
+  WORKSHEET_CONSENT_VERSION,
+  WORKSHEET_SEND_DIALOG_TEXT,
+  WORKSHEET_SMS_CONSENT_TEXT,
+  WorksheetEmailMessage,
+} from "@/lib/medicare/worksheet-email";
+import { checkClass } from "@/lib/visual";
 import {
   contactFields,
   DOC_HEADERS,
@@ -41,6 +49,8 @@ export function ClientWorksheetPrintDocument() {
   const [data, setData] = useState<ClientWorksheet | null>(null);
   const [ready, setReady] = useState(false);
   const [dialog, setDialog] = useState<EmailDialogState>(initialEmailDialog);
+  const [smsConsent, setSmsConsent] = useState(false);
+  const [sendError, setSendError] = useState("");
   const sendingRef = useRef(false);
   const honeypotRef = useRef<HTMLInputElement>(null);
 
@@ -62,13 +72,23 @@ export function ClientWorksheetPrintDocument() {
     setDialog((current) => reduceEmailDialog(current, action).state);
   }
 
+  function openEmail() {
+    if (!data || !hasTenDigitPhone(data.phone)) {
+      setSendError("Add a 10-digit phone number before sending.");
+      return;
+    }
+    setSendError("");
+    setSmsConsent(false);
+    applyDialog({ type: "open" });
+  }
+
   function confirmEmail() {
     const result = reduceEmailDialog(dialog, { type: "confirm" });
     setDialog(result.state);
-    if (result.post) void postWorksheetEmail();
+    if (result.post) void postWorksheetEmail(smsConsent);
   }
 
-  async function postWorksheetEmail() {
+  async function postWorksheetEmail(textConsent: boolean) {
     if (!data || sendingRef.current) return;
     sendingRef.current = true;
     try {
@@ -80,6 +100,7 @@ export function ClientWorksheetPrintDocument() {
           fmt_hp: honeypotRef.current?.value ?? "",
           consent: true,
           consentVersion: WORKSHEET_CONSENT_VERSION,
+          smsConsent: textConsent,
         }),
       });
       let payload: { ok?: boolean; message?: string } | null = null;
@@ -143,24 +164,36 @@ export function ClientWorksheetPrintDocument() {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={() => {
+              if (!data || !hasTenDigitPhone(data.phone)) {
+                setSendError("Add a 10-digit phone number to print the worksheet.");
+                return;
+              }
+              setSendError("");
+              window.print();
+            }}
             className={cn(buttonVariants({ size: "lg" }), "bg-[var(--brand-ink)] text-white hover:bg-[#163544]")}
           >
             Print / Save as PDF
           </button>
           <button
             type="button"
-            onClick={() => applyDialog({ type: "open" })}
+            onClick={openEmail}
             disabled={dialog.phase === "sending" || dialog.phase === "sent"}
             className={cn(
               buttonVariants({ size: "lg", variant: "outline" }),
               "disabled:cursor-not-allowed disabled:opacity-60",
             )}
           >
-            {dialog.phase === "sending" ? "Sending…" : dialog.phase === "sent" ? "Sent" : "Email to agent"}
+            {dialog.phase === "sending" ? "Sending…" : dialog.phase === "sent" ? "Sent" : "Send to agent"}
           </button>
         </div>
         <OfficialSourceNote className="basis-full sm:basis-auto sm:text-right" />
+        {sendError ? (
+          <p role="alert" className="basis-full text-base text-[var(--brand-red-text)]">
+            {sendError}
+          </p>
+        ) : null}
       </div>
       <input
         ref={honeypotRef}
@@ -174,6 +207,8 @@ export function ClientWorksheetPrintDocument() {
       />
       <EmailConsentDialog
         dialog={dialog}
+        smsConsent={smsConsent}
+        onSmsConsent={setSmsConsent}
         onOpenChange={(open) => {
           if (open) applyDialog({ type: "open" });
           else applyDialog({ type: "cancel" });
@@ -416,14 +451,19 @@ function PageThree({
 
 function EmailConsentDialog({
   dialog,
+  smsConsent,
+  onSmsConsent,
   onOpenChange,
   onConfirm,
 }: {
   dialog: EmailDialogState;
+  smsConsent: boolean;
+  onSmsConsent: (value: boolean) => void;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
 }) {
   const sendDisabled = !canConfirmWorksheetEmail(dialog);
+  const [beforePhone, afterPhone] = WORKSHEET_SEND_DIALOG_TEXT.split("702-627-2605");
   return (
     <Dialog.Root
       open={dialog.open}
@@ -441,15 +481,11 @@ function EmailConsentDialog({
             Before you send
           </Dialog.Title>
           <Dialog.Description className="text-sm leading-relaxed text-[var(--brand-ink-soft)]">
-            Email to agent sends everything on this worksheet (your contact details, date of birth, coverage
-            answers, prescriptions, doctors, and notes) to Leo Adaoag, a licensed insurance agent, at
-            agent@freemedicaretools.com. It travels by regular email, with a PDF copy attached.
-            Don&apos;t include your Social Security number, Medicare number, or bank or card details. Sending is
-            optional. You can call{" "}
+            {beforePhone}
             <a href="tel:+17026272605" className="font-medium text-[var(--brand-teal-deep)] underline underline-offset-4">
               702-627-2605
-            </a>{" "}
-            (TTY 711) instead. Leo calls and texts personally, never with automated calls or texts.{" "}
+            </a>
+            {afterPhone}{" "}
             <Link
               href="/privacy"
               className="font-medium text-[var(--brand-teal-deep)] underline underline-offset-4"
@@ -468,6 +504,17 @@ function EmailConsentDialog({
           ) : null}
           {dialog.phase === "sent" ? null : (
             <p className="px-5 pt-2 text-base leading-relaxed text-[var(--brand-ink)]">{WORKSHEET_CONSENT_TEXT}</p>
+          )}
+          {dialog.phase === "sent" ? null : (
+            <label className="mx-5 mt-3 flex items-start gap-3 text-base leading-relaxed text-[var(--brand-ink)]">
+              <input
+                type="checkbox"
+                className={checkClass}
+                checked={smsConsent}
+                onChange={(event) => onSmsConsent(event.target.checked)}
+              />
+              <span>{WORKSHEET_SMS_CONSENT_TEXT}</span>
+            </label>
           )}
           <div className="flex shrink-0 flex-wrap justify-end gap-2 px-5 pt-3 pb-5">
             <Dialog.Close

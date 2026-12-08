@@ -69,7 +69,7 @@ export const TOOLS: ToolMeta[] = [
     title: "IRMAA Bracket Checker",
     shortTitle: "IRMAA Checker",
     audience: "enrolled",
-    blurb: "Estimate 2026 Part B and Part D income-related surcharges.",
+    blurb: "Estimate 2027 Part B and Part D income-related surcharges.",
     problem: "Higher-income retirees are surprised by IRMAA two years after a big earnings year.",
   },
   {

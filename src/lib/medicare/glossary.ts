@@ -133,7 +133,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     category: "parts-plans",
     short:
       "Another name for Medicare Advantage—private plans that provide Part A and Part B benefits, usually through a network.",
-    long: "Part C is Medicare Advantage. These are private plans approved by Medicare that must cover Part A and Part B benefits. They usually use a network and may require referrals or prior authorization. Drug coverage may be included. Plan-specific benefits and costs are on Medicare.gov’s Plan Finder.",
+    long: "Part C is Medicare Advantage. These are private plans that contract with Medicare and must cover Part A and Part B benefits. They usually use a network and may require referrals or prior authorization. Drug coverage may be included. Plan-specific benefits and costs are on Medicare.gov’s Plan Finder.",
     alsoCalled: ["Medicare Advantage", "MA"],
     relatedTool: { href: "/tools/path-quiz", label: "Coverage Path Quiz" },
   },
@@ -188,7 +188,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     acronym: "IRMAA",
     category: "costs",
     short: "An extra amount higher-income beneficiaries pay for Part B and Part D.",
-    long: "IRMAA is based on your modified adjusted gross income from two years earlier (for example, 2026 uses 2024 tax returns). It adds to your Part B premium and, if you have Part D, to your drug coverage cost. Life events can sometimes support a reconsideration request.",
+    long: "IRMAA is based on your modified adjusted gross income from two years earlier (for example, 2027 uses 2025 tax returns). It adds to your Part B premium and, if you have Part D, to your drug coverage cost. Life events can sometimes support a reconsideration request.",
     relatedTool: { href: "/tools/irmaa-checker", label: "IRMAA Bracket Checker" },
   },
   {

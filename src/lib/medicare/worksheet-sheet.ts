@@ -21,7 +21,7 @@ export const WORKSHEET_BRING = [
 ] as const;
 
 export const PRINT_RETENTION =
-  "This page doesn't save what you type. If you choose Email to agent, your worksheet is emailed to Leo Adaoag; the site keeps no copy.";
+  "This page doesn't save what you type. If you choose Send to agent, your worksheet is emailed to Leo Adaoag; the site keeps no copy.";
 
 export const RX_HEADERS = ["#", "Drug name", "Dosage", "How often", "Generic"] as const;
 export const DOC_HEADERS = ["Doctor", "Practice / clinic", "Specialty", "City", "Keep?"] as const;

@@ -1,10 +1,27 @@
-/** 2026 Medicare reference figures (CMS). Educational estimates only. */
+/**
+ * 2027 Medicare reference figures. Educational estimates only.
+ * verified against CMS Dec 8, 2026. Do not treat these as an official determination.
+ *
+ * Part B standard premium $209.40, Part B deductible $292, and the 2027 Part B and
+ * Part D IRMAA brackets (2027 premiums use 2025 modified adjusted gross income):
+ * CMS fact sheet, November 17, 2026,
+ * https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles
+ * Also CMS-8094-N, Federal Register, November 19, 2026, document 2026-23601
+ * (https://www.federalregister.gov/documents/full_text/html/2026/11/19/2026-23601.html).
+ *
+ * Part D national base beneficiary premium $41.33:
+ * CMS fact sheet, July 28, 2026,
+ * https://www.cms.gov/newsroom/fact-sheets/medicare-part-d-2027-national-average-monthly-bid-amount-information
+ * and the CMS bid memo of the same date
+ * (https://www.cms.gov/files/document/annual-release-part-d-national-average-monthly-bid-amount-g-pdf.pdf).
+ * Social Security collects the Part B premium and IRMAA using these CMS amounts.
+ */
 
-export const YEAR = 2026;
+export const YEAR = 2027;
 
-export const PART_B_STANDARD_PREMIUM = 202.9;
-export const PART_B_DEDUCTIBLE = 283;
-export const PART_D_BASE_BENEFICIARY_PREMIUM = 38.99;
+export const PART_B_STANDARD_PREMIUM = 209.4;
+export const PART_B_DEDUCTIBLE = 292;
+export const PART_D_BASE_BENEFICIARY_PREMIUM = 41.33;
 
 /** Part B late enrollment: 10% of standard premium per full 12-month period delayed. */
 export const PART_B_LEP_RATE_PER_YEAR = 0.1;
@@ -54,67 +71,67 @@ export type IrmaaBracket = {
   partDSurcharge: number;
 };
 
-/** 2026 IRMAA based on 2024 MAGI (CMS). */
-export const IRMAA_BRACKETS_2026: IrmaaBracket[] = [
+/** 2027 IRMAA based on 2025 MAGI (CMS fact sheet, November 17, 2026). */
+export const IRMAA_BRACKETS_2027: IrmaaBracket[] = [
   {
     id: "base",
     singleMin: 0,
-    singleMax: 109000,
+    singleMax: 112000,
     jointMin: 0,
-    jointMax: 218000,
+    jointMax: 224000,
     separateMin: 0,
-    separateMax: 109000,
-    partBTotal: 202.9,
+    separateMax: 112000,
+    partBTotal: 209.4,
     partBSurcharge: 0,
     partDSurcharge: 0,
   },
   {
     id: "tier1",
-    singleMin: 109000,
-    singleMax: 137000,
-    jointMin: 218000,
-    jointMax: 274000,
-    separateMin: 109000,
-    separateMax: 391000,
-    partBTotal: 284.1,
-    partBSurcharge: 81.2,
-    partDSurcharge: 14.5,
+    singleMin: 112000,
+    singleMax: 141000,
+    jointMin: 224000,
+    jointMax: 282000,
+    separateMin: 112000,
+    separateMax: 388000,
+    partBTotal: 293.1,
+    partBSurcharge: 83.7,
+    partDSurcharge: 15.4,
   },
   {
     id: "tier2",
-    singleMin: 137000,
-    singleMax: 171000,
-    jointMin: 274000,
-    jointMax: 342000,
-    separateMin: 109000,
-    separateMax: 391000,
-    partBTotal: 405.8,
-    partBSurcharge: 202.9,
-    partDSurcharge: 37.5,
+    singleMin: 141000,
+    singleMax: 177000,
+    jointMin: 282000,
+    jointMax: 354000,
+    separateMin: 112000,
+    separateMax: 388000,
+    partBTotal: 418.8,
+    partBSurcharge: 209.4,
+    partDSurcharge: 39.7,
   },
   {
     id: "tier3",
-    singleMin: 171000,
-    singleMax: 205000,
-    jointMin: 342000,
-    jointMax: 410000,
-    separateMin: 109000,
-    separateMax: 391000,
-    partBTotal: 527.5,
-    partBSurcharge: 324.6,
-    partDSurcharge: 60.4,
+    singleMin: 177000,
+    singleMax: 212000,
+    jointMin: 354000,
+    jointMax: 424000,
+    separateMin: 112000,
+    separateMax: 388000,
+    partBTotal: 544.4,
+    partBSurcharge: 335,
+    partDSurcharge: 64,
   },
   {
     id: "tier4",
-    singleMin: 205000,
+    singleMin: 212000,
     singleMax: 500000,
-    jointMin: 410000,
+    jointMin: 424000,
     jointMax: 750000,
-    separateMin: 109000,
-    separateMax: 391000,
-    partBTotal: 649.2,
-    partBSurcharge: 446.3,
-    partDSurcharge: 83.3,
+    separateMin: 112000,
+    separateMax: 388000,
+    partBTotal: 670,
+    partBSurcharge: 460.6,
+    partDSurcharge: 88.3,
   },
   {
     id: "tier5",
@@ -122,13 +139,13 @@ export const IRMAA_BRACKETS_2026: IrmaaBracket[] = [
     singleMax: null,
     jointMin: 750000,
     jointMax: null,
-    separateMin: 391000,
+    separateMin: 388000,
     separateMax: null,
-    partBTotal: 689.9,
-    partBSurcharge: 487.0,
-    partDSurcharge: 91.0,
+    partBTotal: 711.8,
+    partBSurcharge: 502.4,
+    partDSurcharge: 96.4,
   },
 ];
 
 export const DISCLAIMER =
-  "Educational estimates only—not Medicare, CMS, or Social Security advice. Figures use published 2026 reference amounts and can change. A licensed agent can review your situation before you choose or change coverage.";
+  "Educational estimates only—not Medicare, CMS, or Social Security advice. Figures use published 2027 reference amounts and can change. A licensed agent can review your situation before you choose or change coverage.";

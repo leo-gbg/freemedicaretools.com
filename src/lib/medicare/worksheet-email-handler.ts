@@ -1,5 +1,5 @@
 /**
- * Request checks for Email to agent. Logs event names only — never the body,
+ * Request checks for Send to agent. Logs event names only — never the body,
  * the PDF, or addresses from the worksheet.
  */
 
@@ -9,6 +9,7 @@ import { resetRateLimits, takeRateLimit } from "./rate-limit";
 import type { WorksheetMail } from "./worksheet-mail";
 import {
   hasWorksheetConsent,
+  hasWorksheetSmsConsent,
   isHoneypot,
   MailConfigError,
   parseWorksheet,
@@ -40,8 +41,10 @@ export function logWorksheetEvent(event: string, extra?: { code?: string }): voi
 
 /**
  * Forwarded IP headers are ignored unless WORKSHEET_TRUST_PROXY=true.
- * Set that only when the host proxy replaces X-Forwarded-For, so a caller
- * cannot pick their own rate-limit bucket.
+ * That flag must be set on the Hostinger host. This repository cannot check
+ * the host. Set it only when the host proxy replaces X-Forwarded-For, so a
+ * caller cannot pick their own rate-limit bucket. Without it, every visitor
+ * shares one limit.
  */
 export function clientAddress(headers: { get(name: string): string | null }, trustProxy: boolean): string {
   if (!trustProxy) return "untrusted";
@@ -87,7 +90,12 @@ export async function handleWorksheetEmail(input: {
   secure: boolean;
   env: MailEnv;
   send: (mail: WorksheetMail) => Promise<void>;
-  build: (data: ClientWorksheet, env: MailEnv, consentAt: string) => Promise<WorksheetMail>;
+  build: (
+    data: ClientWorksheet,
+    env: MailEnv,
+    consentAt: string,
+    smsConsent: boolean,
+  ) => Promise<WorksheetMail>;
   now?: number;
   log?: LogFn;
 }): Promise<WorksheetEmailResult> {
@@ -96,16 +104,7 @@ export async function handleWorksheetEmail(input: {
   const trustProxy = input.env.WORKSHEET_TRUST_PROXY === "true";
   const ip = trustProxy ? input.ip.slice(0, 64) || "unknown" : "untrusted";
 
-  if (trustProxy) {
-    if (ip !== "untrusted" && !takeRateLimit(`ip:${ip}`, now, WORKSHEET_IP_LIMIT, WORKSHEET_IP_WINDOW_MS)) {
-      log("worksheet_email_rate_limited");
-      return json(429, WorksheetEmailMessage.rate);
-    }
-  } else if (!takeRateLimit("global-untrusted", now, WORKSHEET_UNTRUSTED_LIMIT, WORKSHEET_UNTRUSTED_WINDOW_MS)) {
-    log("worksheet_email_rate_limited");
-    return json(429, WorksheetEmailMessage.rate);
-  }
-
+  // Cheap rejects happen before a rate-limit slot, so junk cannot fill the bucket.
   if (!isJson(input.contentType)) {
     log("worksheet_email_rejected");
     return json(415, WorksheetEmailMessage.rejected);
@@ -118,6 +117,17 @@ export async function handleWorksheetEmail(input: {
     log("worksheet_email_rejected");
     return json(403, WorksheetEmailMessage.rejected);
   }
+
+  if (trustProxy) {
+    if (ip !== "untrusted" && !takeRateLimit(`ip:${ip}`, now, WORKSHEET_IP_LIMIT, WORKSHEET_IP_WINDOW_MS)) {
+      log("worksheet_email_rate_limited");
+      return json(429, WorksheetEmailMessage.rate);
+    }
+  } else if (!takeRateLimit("global-untrusted", now, WORKSHEET_UNTRUSTED_LIMIT, WORKSHEET_UNTRUSTED_WINDOW_MS)) {
+    log("worksheet_email_rate_limited");
+    return json(429, WorksheetEmailMessage.rate);
+  }
+
   if (!input.payload || typeof input.payload !== "object" || Array.isArray(input.payload)) {
     log("worksheet_email_rejected");
     return json(400, WorksheetEmailMessage.rejected);
@@ -130,6 +140,7 @@ export async function handleWorksheetEmail(input: {
     log("worksheet_email_rejected");
     return json(400, WorksheetEmailMessage.consent);
   }
+  const smsConsent = hasWorksheetSmsConsent(input.payload);
 
   const parsed = parseWorksheet(worksheetFromPayload(input.payload));
   if (!parsed.ok) {
@@ -156,7 +167,7 @@ export async function handleWorksheetEmail(input: {
 
   try {
     const consentAt = new Date(now).toISOString();
-    const mail = await input.build(parsed.data, input.env, consentAt);
+    const mail = await input.build(parsed.data, input.env, consentAt, smsConsent);
     await input.send(mail);
     log("worksheet_email_sent");
     return json(200, WorksheetEmailMessage.sent);

@@ -72,7 +72,7 @@
   --brand-red-text: #9b3a2a;
   --brand-red-tint: #f7e4e0;
   --brand-line: #dce6e2;
-  --brand-input: #b7cbc4;
+  --brand-input: #728c84;
   --brand-glow: #e3efeb;
 
   --background: var(--brand-paper);
@@ -111,7 +111,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   body {
     @apply bg-background text-foreground;
@@ -124,6 +124,12 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Solid ink outline. Unlayered so it wins over faint component rings. 2px offset keeps the ring on the page background. */
+:focus-visible {
+  outline: 2px solid var(--brand-ink);
+  outline-offset: 2px;
 }
 
 @keyframes drift {

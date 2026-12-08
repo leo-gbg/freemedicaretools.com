@@ -15,6 +15,11 @@ export function formatMoneyInput(stored: string): string {
   return withCommas;
 }
 
+/** At least 10 digits. Formatting characters do not count. */
+export function hasTenDigitPhone(value: string): boolean {
+  return value.replace(/\D/g, "").length >= 10;
+}
+
 /** `(###) ###-####` as the person types. Extra digits are dropped. */
 export function formatPhone(raw: string): string {
   const digits = raw.replace(/\D/g, "").slice(0, 10);

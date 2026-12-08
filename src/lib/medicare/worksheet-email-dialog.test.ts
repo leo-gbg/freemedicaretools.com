@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { WORKSHEET_SEND_DIALOG_TEXT, WORKSHEET_SMS_CONSENT_TEXT } from "./worksheet-email.ts";
 import {
   canConfirmWorksheetEmail,
   initialEmailDialog,
@@ -30,5 +31,18 @@ describe("worksheet email dialog", () => {
     const cancelledWhileSending = reduceEmailDialog(sending.state, { type: "cancel" });
     assert.equal(cancelledWhileSending.post, false);
     assert.equal(cancelledWhileSending.state.open, true);
+  });
+
+  it("uses the compliance send dialog and keeps texts on a separate optional line", () => {
+    assert.equal(
+      WORKSHEET_SEND_DIALOG_TEXT,
+      "Send to agent emails everything on this worksheet (your contact details, date of birth, Medicare number (MBI) or Medicaid ID if you entered one, coverage answers, prescriptions, doctors, and notes) to Leo Adaoag, a licensed insurance agent, at agent@freemedicaretools.com. It travels by regular email, with a PDF copy attached. If you'd rather not send your Medicare number by email, leave that box blank and Leo can ask for it by phone. Don't include your Social Security number or bank or card details. Sending is optional. You can call 702-627-2605 (TTY 711) instead.",
+    );
+    assert.equal(WORKSHEET_SEND_DIALOG_TEXT.includes("automated"), false);
+    assert.equal(WORKSHEET_SEND_DIALOG_TEXT.includes("secure"), false);
+    assert.equal(WORKSHEET_SEND_DIALOG_TEXT.includes("encrypted"), false);
+    assert.match(WORKSHEET_SMS_CONSENT_TEXT, /optional/);
+    assert.match(WORKSHEET_SMS_CONSENT_TEXT, /STOP/);
+    assert.equal(WORKSHEET_SMS_CONSENT_TEXT.includes("automated"), false);
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { IRMAA_BRACKETS_2026, type FilingStatus, type IrmaaBracket } from "@/lib/medicare/constants";
+import { IRMAA_BRACKETS_2027, YEAR, type FilingStatus, type IrmaaBracket } from "@/lib/medicare/constants";
 import { lookupIrmaa } from "@/lib/medicare/decisions";
 import { formatMoneyInput, parseMoneyInput } from "@/lib/format";
 import { useSessionState } from "@/lib/use-session-state";
@@ -43,14 +43,14 @@ export function IrmaaCheckerTool() {
         </p>
         <p className="mt-2 text-lg leading-relaxed text-[var(--brand-ink-soft)]">
           IRMAA is an extra amount added to Part B, and to Part D if you have drug coverage, when
-          income from two years ago is above a set line. A higher 2024 income can raise what you
-          pay in 2026. This checker uses the published 2026 brackets.
+          income from two years ago is above a set line. A higher 2025 income can raise what you
+          pay in {YEAR}. This checker uses the published {YEAR} brackets.
         </p>
       </div>
       <div className={`${cardClass} space-y-4 p-5`}>
         <div>
           <label htmlFor="magi" className="text-base font-medium text-[var(--brand-ink)]">
-            2024 MAGI (modified adjusted gross income)
+            2025 MAGI (modified adjusted gross income)
           </label>
           <div className="relative mt-2">
             <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-base text-[var(--brand-ink-soft)]">
@@ -66,7 +66,7 @@ export function IrmaaCheckerTool() {
             />
           </div>
           <p className="mt-2 text-sm text-[var(--brand-text-3)]">
-            2026 IRMAA uses your 2024 tax return. Enter the MAGI amount Social Security would use.
+            {YEAR} IRMAA uses your 2025 tax return. Enter the MAGI amount Social Security would use.
           </p>
         </div>
         <div>
@@ -183,25 +183,32 @@ function Bar({ label, width, tone }: { label: string; width: number; tone: "teal
 
 type Row = { key: string; label: string; bracket: IrmaaBracket; bucket?: "base" | "middle" | "top" };
 
+function separateCutoffs(): { floor: number; top: number } {
+  const floor = IRMAA_BRACKETS_2027[0].separateMax ?? 0;
+  const top = IRMAA_BRACKETS_2027[IRMAA_BRACKETS_2027.length - 1].separateMin;
+  return { floor, top };
+}
+
 function rowsFor(filing: FilingStatus): Row[] {
   if (filing === "separate") {
+    const { floor, top } = separateCutoffs();
     return [
-      { key: "base", label: "Up to $109,000", bracket: IRMAA_BRACKETS_2026[0], bucket: "base" },
+      { key: "base", label: `Up to ${money(floor)}`, bracket: IRMAA_BRACKETS_2027[0], bucket: "base" },
       {
         key: "middle",
-        label: "Over $109,000 and under $391,000",
-        bracket: IRMAA_BRACKETS_2026[4],
+        label: `Over ${money(floor)} and under ${money(top)}`,
+        bracket: IRMAA_BRACKETS_2027[4],
         bucket: "middle",
       },
       {
         key: "top",
-        label: "$391,000 and above",
-        bracket: IRMAA_BRACKETS_2026[5],
+        label: `${money(top)} and above`,
+        bracket: IRMAA_BRACKETS_2027[5],
         bucket: "top",
       },
     ];
   }
-  return IRMAA_BRACKETS_2026.map((bracket) => {
+  return IRMAA_BRACKETS_2027.map((bracket) => {
     const min = filing === "joint" ? bracket.jointMin : bracket.singleMin;
     const max = filing === "joint" ? bracket.jointMax : bracket.singleMax;
     return { key: bracket.id, label: rangeLabel(min, max, bracket.id), bracket };
@@ -217,8 +224,9 @@ function rangeLabel(min: number, max: number | null, id: string): string {
 
 function isYou(row: Row, bracket: IrmaaBracket, income: number, filing: FilingStatus): boolean {
   if (filing === "separate") {
-    if (income >= 391000) return row.bucket === "top";
-    if (income > 109000) return row.bucket === "middle";
+    const { floor, top } = separateCutoffs();
+    if (income >= top) return row.bucket === "top";
+    if (income > floor) return row.bucket === "middle";
     return row.bucket === "base";
   }
   return row.bracket.id === bracket.id;
@@ -226,8 +234,9 @@ function isYou(row: Row, bracket: IrmaaBracket, income: number, filing: FilingSt
 
 function amountOverLine(income: number, filing: FilingStatus, bracket: IrmaaBracket): number {
   if (filing === "separate") {
-    if (income >= 391000) return income - 391000;
-    if (income > 109000) return income - 109000;
+    const { floor, top } = separateCutoffs();
+    if (income >= top) return income - top;
+    if (income > floor) return income - floor;
     return 0;
   }
   if (bracket.id === "base") return 0;

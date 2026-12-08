@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ConsultCta } from "@/components/consult-cta";
 import { DeadlineCard } from "@/components/deadline-card";
 import { getTool } from "@/lib/medicare/tools";
+import { LICENSED_STATES } from "@/lib/licensed-states";
 import { ENROLLED_SLUGS, TURNING_SLUGS } from "@/lib/visual";
 
 const TURNING = TURNING_SLUGS.map((slug) => getTool(slug)!);
@@ -141,9 +142,7 @@ export default function HomePage() {
                 <span aria-hidden className="hidden sm:inline">
                   {" · "}
                 </span>
-                <span className="block sm:inline">
-                  Licensed in NV, CA, TX, HI, UT and ID
-                </span>
+                <span className="block sm:inline">{LICENSED_STATES}</span>
               </figcaption>
             </figure>
             <ul className="mt-6 flex flex-wrap justify-center gap-2">
