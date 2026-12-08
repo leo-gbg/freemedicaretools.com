@@ -7,7 +7,7 @@ import { PoweredBy } from "@/components/powered-by";
 import { Wordmark } from "@/components/wordmark";
 import { BRAND } from "@/lib/brand";
 import { BROKERAGE_FOOTER_LINE } from "@/lib/licensed-states";
-import { TPMO_COUNTS, TPMO_DISCLAIMER } from "@/lib/medicare/tpmo";
+import { TPMO_TEXT } from "@/lib/medicare/tpmo";
 import { btnAmber, consultMailto } from "@/lib/visual";
 
 const LINKS = [
@@ -145,8 +145,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="mt-6 border-t border-[var(--brand-line)] pt-6">
-        <p className="text-base font-medium leading-relaxed text-[var(--brand-ink)]">{TPMO_DISCLAIMER}</p>
-        <p className="mt-2 text-base leading-relaxed text-[var(--brand-ink)]">{TPMO_COUNTS}</p>
+        <p className="whitespace-pre-line text-base leading-relaxed text-[var(--brand-ink)]">{TPMO_TEXT}</p>
       </div>
       </div>
     </footer>
