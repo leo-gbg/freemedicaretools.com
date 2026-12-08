@@ -1,6 +1,6 @@
 /**
  * 2027 Medicare reference figures. Educational estimates only.
- * Compliance number check before deploy. Do not treat these as an official determination.
+ * verified against CMS Dec 8, 2026. Do not treat these as an official determination.
  *
  * Part B standard premium $209.40, Part B deductible $292, and the 2027 Part B and
  * Part D IRMAA brackets (2027 premiums use 2025 modified adjusted gross income):
