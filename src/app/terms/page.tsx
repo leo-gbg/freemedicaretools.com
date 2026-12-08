@@ -36,7 +36,7 @@ export default function TermsPage() {
 
       <LegalSection n={3} title="Estimates, not guarantees">
         <p>
-          The tools use published 2026 figures, which can change. Results are estimates only, and
+          The tools use published 2027 figures, which can change. Results are estimates only, and
           we do not guarantee that they are accurate or complete for your situation. Confirm
           anything important with{" "}
           <a

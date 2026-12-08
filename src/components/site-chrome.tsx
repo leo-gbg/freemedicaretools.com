@@ -6,6 +6,7 @@ import { OfficialSourceNote } from "@/components/official-source";
 import { PoweredBy } from "@/components/powered-by";
 import { Wordmark } from "@/components/wordmark";
 import { BRAND } from "@/lib/brand";
+import { BROKERAGE_FOOTER_LINE } from "@/lib/licensed-states";
 import { TPMO_COUNTS, TPMO_DISCLAIMER } from "@/lib/medicare/tpmo";
 import { btnAmber, consultMailto } from "@/lib/visual";
 
@@ -104,6 +105,7 @@ export function SiteFooter() {
           <p className="font-medium text-[var(--brand-ink)]">
             <PoweredBy linkClassName="font-medium text-[var(--brand-ink)] hover:text-[var(--brand-teal-deep)]" />
           </p>
+          <p>{BROKERAGE_FOOTER_LINE}</p>
           <p>This site is educational and does not sign you up for a plan.</p>
           <OfficialSourceNote />
         </div>

@@ -19,8 +19,9 @@ export default function PrivacyPage() {
       intro={
         <p>
           The short version: the tools run in your browser. Worksheet answers stay in this browser
-          tab unless you click Send to agent. That sends them by regular
-          email to Leo Adaoag, a licensed insurance agent with Guardian Benefits Group. The website
+          tab unless you click Send to agent. That sends them, including a Medicare number (MBI) or
+          Medicaid ID if you typed one, by regular email to Leo Adaoag, a licensed insurance agent
+          with Guardian Benefits Group. The website
           itself keeps no copy. Copies in the agent@freemedicaretools.com mailbox (Inbox, Sent, and
           Trash) are deleted within 14 days after they arrive. Leo may keep what he needs to
           compare plans for you in our client records (see section 4). If you email us any other
@@ -112,7 +113,7 @@ export default function PrivacyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection n={7} title="How we use emails">
+      <LegalSection n={7} title="How we use your email and phone number">
         <p>
           We use your email and phone number only to reply to your request and, if you sent the
           worksheet and agreed, to compare Medicare plans for you and contact you about that. We
@@ -120,6 +121,11 @@ export default function PrivacyPage() {
           our agency, such as our email host and client management system, and, if you decide to
           apply for a plan, with that insurance company. We don&apos;t add you to marketing lists
           without your permission.
+        </p>
+        <p>
+          If you agreed to texts, Leo may text you about your request. Message and data rates may
+          apply. Reply STOP to opt out at any time. We don&apos;t sell or share your phone number or
+          text-message consent with anyone for their own marketing.
         </p>
       </LegalSection>
 

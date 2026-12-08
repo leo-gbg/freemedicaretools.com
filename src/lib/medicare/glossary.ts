@@ -188,7 +188,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     acronym: "IRMAA",
     category: "costs",
     short: "An extra amount higher-income beneficiaries pay for Part B and Part D.",
-    long: "IRMAA is based on your modified adjusted gross income from two years earlier (for example, 2026 uses 2024 tax returns). It adds to your Part B premium and, if you have Part D, to your drug coverage cost. Life events can sometimes support a reconsideration request.",
+    long: "IRMAA is based on your modified adjusted gross income from two years earlier (for example, 2027 uses 2025 tax returns). It adds to your Part B premium and, if you have Part D, to your drug coverage cost. Life events can sometimes support a reconsideration request.",
     relatedTool: { href: "/tools/irmaa-checker", label: "IRMAA Bracket Checker" },
   },
   {

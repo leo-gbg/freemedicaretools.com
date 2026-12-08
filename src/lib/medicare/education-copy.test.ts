@@ -76,7 +76,7 @@ describe("coverage path quiz", () => {
     const advantageSteps = results[0].nextSteps.join(" ");
     assert.match(
       advantageSteps,
-      /during Open Enrollment from October 15 to December 7/,
+      /during the Annual Enrollment Period \(October 15 to December 7\)/,
     );
     assert.doesNotMatch(advantageSteps, /Initial Enrollment Period, October/);
   });

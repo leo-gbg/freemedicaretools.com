@@ -18,7 +18,7 @@ import {
   type WorksheetPrescription,
   type WorksheetProvider,
 } from "@/lib/medicare/client-worksheet";
-import { formatPhone } from "@/lib/format";
+import { formatPhone, hasTenDigitPhone } from "@/lib/format";
 import { areaClass, btnInk, btnOutline, cardClass, fieldClass } from "@/lib/visual";
 
 const STEPS = ["Contact", "Your Benefits", "Prescriptions", "Doctors", "Notes"] as const;
@@ -86,8 +86,8 @@ export function ClientWorksheetTool() {
   }
 
   function goToPrint() {
-    if (!data.firstName.trim() || !data.lastName.trim() || !data.phone.trim()) {
-      setError("Add your first name, last name, and phone to print the worksheet.");
+    if (!data.firstName.trim() || !data.lastName.trim() || !hasTenDigitPhone(data.phone)) {
+      setError("Add your first name, last name, and a 10-digit phone number to print the worksheet.");
       setStep(0);
       return;
     }
@@ -105,7 +105,7 @@ export function ClientWorksheetTool() {
   const checks = [
     { label: "First name", ok: Boolean(data.firstName.trim()) },
     { label: "Last name", ok: Boolean(data.lastName.trim()) },
-    { label: "Phone", ok: Boolean(data.phone.trim()) },
+    { label: "Phone", ok: hasTenDigitPhone(data.phone) },
     { label: "ZIP", ok: Boolean(data.zip.trim()) },
     { label: "A prescription", ok: data.prescriptions.some((row) => row.name.trim()) },
     { label: "A doctor", ok: data.providers.some((row) => row.name.trim()) },
@@ -418,6 +418,7 @@ function BenefitsStep({
         . A consult is optional.
       </p>
       <YesNo
+        name="has-medicare"
         label="Do you currently have Medicare?"
         value={data.hasMedicare}
         onChange={(value) => patch({ hasMedicare: value })}
@@ -462,6 +463,7 @@ function BenefitsStep({
         </FollowUps>
       )}
       <YesNo
+        name="has-medicaid"
         label="Do you currently have Medicaid?"
         value={data.hasMedicaid}
         onChange={(value) => patch({ hasMedicaid: value })}
@@ -486,21 +488,25 @@ function BenefitsStep({
       )}
       <div className="grid gap-4 md:grid-cols-2">
         <YesNo
+          name="has-va"
           label="Do you have VA benefits?"
           value={data.hasVaBenefits}
           onChange={(value) => patch({ hasVaBenefits: value })}
         />
         <YesNo
+          name="has-ssi"
           label="Do you receive Supplemental Security Income (SSI)?"
           value={data.hasSsi}
           onChange={(value) => patch({ hasSsi: value })}
         />
         <YesNo
+          name="has-msp"
           label="Are you in a Medicare Savings Program (MSP)?"
           value={data.hasMsp}
           onChange={(value) => patch({ hasMsp: value })}
         />
         <YesNo
+          name="has-extra-help"
           label="Do you get Extra Help from Social Security?"
           value={data.hasExtraHelp}
           onChange={(value) => patch({ hasExtraHelp: value })}
@@ -667,10 +673,12 @@ function Field({
 }
 
 function YesNo({
+  name,
   label,
   value,
   onChange,
 }: {
+  name: string;
   label: string;
   value: boolean | null;
   onChange: (value: boolean) => void;
@@ -686,7 +694,13 @@ function YesNo({
               value === choice ? "border-[var(--brand-ink)] bg-[var(--brand-ink)] text-white" : "border-[var(--brand-input)] bg-white"
             }`}
           >
-            <input type="radio" className="size-6" checked={value === choice} onChange={() => onChange(choice)} />
+            <input
+              type="radio"
+              name={name}
+              className="size-6"
+              checked={value === choice}
+              onChange={() => onChange(choice)}
+            />
             {choice ? "Yes" : "No"}
           </label>
         ))}

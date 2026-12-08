@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import {
   PART_B_STANDARD_PREMIUM,
   PART_D_BASE_BENEFICIARY_PREMIUM,
+  YEAR,
 } from "@/lib/medicare/constants";
 import { estimateLatePenalties, type PenaltyLine } from "@/lib/medicare/penalties";
 import { useSessionState } from "@/lib/use-session-state";
@@ -39,7 +40,7 @@ export function PenaltyEstimatorTool() {
           label="Part B uncovered months"
           value={partBMonths}
           onChange={setPartBMonths}
-          hint={`Full 12-month blocks count (2026 standard premium $${PART_B_STANDARD_PREMIUM.toFixed(2)}).`}
+          hint={`Full 12-month blocks count (${YEAR} standard premium $${PART_B_STANDARD_PREMIUM.toFixed(2)}).`}
         />
         <Stepper
           id="part-d-months"

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { hasTenDigitPhone } from "../format.ts";
 import { emptyWorksheet, type ClientWorksheet } from "./client-worksheet.ts";
 import { OFFICIAL_SOURCE_SENTENCE } from "./official.ts";
 import { TPMO_DISCLAIMER } from "./tpmo.ts";
@@ -11,6 +12,7 @@ import {
   parseWorksheet,
   WORKSHEET_CONSENT_TEXT,
   WORKSHEET_CONSENT_VERSION,
+  WORKSHEET_SMS_CONSENT_TEXT,
   WORKSHEET_EMAIL_DISCLOSURE,
   worksheetEmailText,
   worksheetSummaryLines,
@@ -27,6 +29,7 @@ import {
   WORKSHEET_PHONE_LIMIT,
   WORKSHEET_UNTRUSTED_LIMIT,
 } from "./worksheet-email-handler.ts";
+import { pruneRateLimits, takeRateLimit } from "./rate-limit.ts";
 import type { WorksheetMail } from "./worksheet-mail.ts";
 
 function sampleWorksheet(): ClientWorksheet {
@@ -98,6 +101,7 @@ function request(data: ClientWorksheet, env: Record<string, string | undefined>,
       ip?: string;
       consent?: boolean;
       consentVersion?: string;
+      smsConsent?: boolean;
       omitConsent?: boolean;
       secure?: boolean;
     }) =>
@@ -105,6 +109,7 @@ function request(data: ClientWorksheet, env: Record<string, string | undefined>,
         payload: {
           worksheet: data,
           fmt_hp: overrides?.honeypot ?? "",
+          smsConsent: overrides?.smsConsent === true,
           ...(overrides?.omitConsent
             ? {}
             : {
@@ -119,7 +124,8 @@ function request(data: ClientWorksheet, env: Record<string, string | undefined>,
         ip: overrides?.ip ?? ip,
         secure: overrides?.secure ?? true,
         env,
-        build: (worksheet, mailEnv, consentAt) => buildWorksheetMail(worksheet, mailEnv, consentAt),
+        build: (worksheet, mailEnv, consentAt, smsConsent) =>
+          buildWorksheetMail(worksheet, mailEnv, consentAt, smsConsent),
         send: async (mail) => {
           sent.push(mail);
         },
@@ -166,8 +172,14 @@ describe("worksheet email payload", () => {
     );
     assert.equal(
       WORKSHEET_CONSENT_TEXT,
-      "By clicking Send to agent, I agree that Leo Adaoag, a licensed insurance agent, may use what I share to compare Medicare plans for me, and may contact me about that by the email or phone number I gave. This is not an enrollment, and I don't have to buy anything.",
+      "By clicking Send to agent, I agree that Leo Adaoag, a licensed insurance agent, may use what I share to compare Medicare plans for me and may contact me about that by phone call or email at the phone number and email I gave. Consent is not required to purchase. This is not an enrollment. Before we discuss Medicare Advantage or Part D plans, we will ask you to complete a Scope of Appointment. For official information and to compare all plans in your area, visit Medicare.gov or call 1-800-MEDICARE (TTY 1-877-486-2048).",
     );
+    assert.equal(
+      WORKSHEET_SMS_CONSENT_TEXT,
+      "Text me too (optional). Leo Adaoag may text me at the number I gave about this request. Message and data rates may apply. Message frequency varies. Reply STOP to opt out, HELP for help. Consent is not required to purchase.",
+    );
+    assert.ok(mail.text.includes("Text consent: not given."));
+    assert.equal(mail.text.includes(WORKSHEET_SMS_CONSENT_TEXT), false);
     assert.equal(WORKSHEET_CONSENT_TEXT.includes("Guardian Benefits Group"), false);
     assert.ok(mail.text.includes(`Consent text: "${WORKSHEET_CONSENT_TEXT}"`));
     assert.equal(mail.text.includes("Guardian Benefits Group"), false);
@@ -241,6 +253,22 @@ describe("worksheet validation", () => {
   it("requires a name and a 10-digit phone", () => {
     const missing = parseWorksheet({ ...sampleWorksheet(), firstName: "  ", lastName: "", phone: "555-0100" });
     assert.equal(missing.ok, false);
+    assert.equal(hasTenDigitPhone("(555) 010-0199"), true);
+    assert.equal(hasTenDigitPhone("5550100199"), true);
+    assert.equal(hasTenDigitPhone("555-0100"), false);
+    assert.equal(hasTenDigitPhone("555 010 019"), false);
+  });
+
+  it("uses the compliance error when a Medicare number is outside the MBI field", () => {
+    assert.equal(
+      WorksheetEmailMessage.sensitive,
+      "Please remove any Social Security number. If you typed a Medicare number in another box, move it to the Medicare number (MBI) field. Then try again.",
+    );
+    const moved = parseWorksheet({ ...sampleWorksheet(), notesForAgent: "MBI 1EG4-TE5-MK73 in the notes" });
+    assert.equal(moved.ok, false);
+    if (!moved.ok) assert.equal(moved.error, "sensitive");
+    const inField = parseWorksheet(sampleWorksheet());
+    assert.equal(inField.ok, true);
   });
 });
 
@@ -339,6 +367,46 @@ describe("handleWorksheetEmail", { concurrency: false }, () => {
     assert.equal(result.status, 429);
     assert.equal(result.body.message, WorksheetEmailMessage.rate);
     assert.equal(blocked.sent.length, 0);
+  });
+
+  it("does not spend a rate-limit slot on a bad content type or a missing origin", async () => {
+    resetRateLimits();
+    for (let count = 0; count < WORKSHEET_UNTRUSTED_LIMIT; count += 1) {
+      const junk = request(sampleWorksheet(), configured, "203.0.113.80");
+      const result = await junk.run({ contentType: "text/plain", origin: "" });
+      assert.equal(result.status, 415);
+      assert.equal(junk.sent.length, 0);
+    }
+    const allowed = request(sampleWorksheet(), configured, "203.0.113.81");
+    const result = await allowed.run();
+    assert.equal(result.status, 200);
+    assert.equal(allowed.sent.length, 1);
+  });
+
+  it("records an optional text opt-in and rejects the previous consent version", async () => {
+    resetRateLimits();
+    const optedIn = request(sampleWorksheet(), configured, "203.0.113.82");
+    const sent = await optedIn.run({ smsConsent: true });
+    assert.equal(sent.status, 200);
+    assert.ok(optedIn.sent[0]?.text.includes(`Text consent: ${WORKSHEET_CONSENT_VERSION} optional checkbox checked.`));
+    assert.ok(optedIn.sent[0]?.text.includes(`Text consent text: "${WORKSHEET_SMS_CONSENT_TEXT}"`));
+
+    resetRateLimits();
+    const old = request(sampleWorksheet(), configured, "203.0.113.83");
+    const rejected = await old.run({ consentVersion: "fmt-worksheet-consent-v2" });
+    assert.equal(rejected.status, 400);
+    assert.equal(rejected.body.message, WorksheetEmailMessage.consent);
+    assert.equal(old.sent.length, 0);
+  });
+
+  it("drops expired rate-limit keys", () => {
+    resetRateLimits();
+    assert.equal(takeRateLimit("stale-key", 0, 5, 1000), true);
+    assert.equal(takeRateLimit("fresh-key", 5_000_000, 5, 1000), true);
+    const removed = pruneRateLimits(5_000_000, 60 * 60 * 1000);
+    assert.equal(removed, 1);
+    assert.equal(takeRateLimit("stale-key", 5_000_000, 1, 1000), true);
+    assert.equal(takeRateLimit("fresh-key", 5_000_000, 1, 1000), false);
   });
 
   it("rejects a send that does not include consent", async () => {

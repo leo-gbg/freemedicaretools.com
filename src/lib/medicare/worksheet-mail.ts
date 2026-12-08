@@ -9,6 +9,10 @@
  *   SMTP_PASSWORD=<mailbox password>
  *   WORKSHEET_EMAIL_FROM=agent@freemedicaretools.com
  *   WORKSHEET_AGENT_EMAIL=agent@freemedicaretools.com
+ *   WORKSHEET_TRUST_PROXY=true
+ *     Required on the Hostinger host. This repository cannot see that host.
+ *     Set it only because that proxy replaces X-Forwarded-For. Without it,
+ *     every visitor shares one send limit.
  * WORKSHEET_EMAIL_TO must stay unset in production. Never point it at a
  * personal inbox for real worksheet information. A preview inbox is allowed
  * only when NODE_ENV is not production, or WORKSHEET_EMAIL_PREVIEW=true.
@@ -65,6 +69,7 @@ export async function buildWorksheetMail(
   data: ClientWorksheet,
   env: MailEnv,
   consentAt: string,
+  smsConsent = false,
 ): Promise<WorksheetMail> {
   const to = agentRecipient(env);
   const from = agentFrom(env);
@@ -74,7 +79,7 @@ export async function buildWorksheetMail(
     from,
     replyTo,
     subject: WORKSHEET_EMAIL_SUBJECT,
-    text: worksheetEmailText(data, env, consentAt),
+    text: worksheetEmailText(data, env, consentAt, smsConsent),
     pdf: await renderWorksheetPdf(data),
     filename: WORKSHEET_PDF_FILENAME,
     contentType: "application/pdf",

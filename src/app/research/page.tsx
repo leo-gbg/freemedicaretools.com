@@ -58,7 +58,7 @@ export default function ResearchPage() {
         These pages explain why the tools exist: Medicare timing and plan types are easy to mix up. Nothing here signs you up for coverage. A consult is optional, by email, if you want to talk through a result.
       </p>
       <p className="mt-3 text-sm text-[var(--brand-ink-soft)]">
-        Research themes drawn from MedPAC focus groups, KFF beneficiary interviews, and CMS enrollment-period rules (2026 cost figures where tools show dollars).
+        Research themes drawn from MedPAC focus groups, KFF beneficiary interviews, and CMS enrollment-period rules (2027 cost figures where tools show dollars).
       </p>
 
       <ol className="mt-10 space-y-8">

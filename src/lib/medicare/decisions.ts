@@ -1,7 +1,7 @@
 import {
   AEP,
   GEP,
-  IRMAA_BRACKETS_2026,
+  IRMAA_BRACKETS_2027,
   OEP,
   type FilingStatus,
   type IrmaaBracket,
@@ -279,12 +279,14 @@ export function lookupIrmaa(
 
   // Married filing separately: CMS compresses middle tiers.
   if (filing === "separate") {
-    if (income >= 391000) return IRMAA_BRACKETS_2026[5];
-    if (income > 109000) return IRMAA_BRACKETS_2026[4];
-    return IRMAA_BRACKETS_2026[0];
+    const floor = IRMAA_BRACKETS_2027[0].separateMax ?? 0;
+    const top = IRMAA_BRACKETS_2027[IRMAA_BRACKETS_2027.length - 1].separateMin;
+    if (income >= top) return IRMAA_BRACKETS_2027[5];
+    if (income > floor) return IRMAA_BRACKETS_2027[4];
+    return IRMAA_BRACKETS_2027[0];
   }
 
-  for (const bracket of IRMAA_BRACKETS_2026) {
+  for (const bracket of IRMAA_BRACKETS_2027) {
     const min = filing === "joint" ? bracket.jointMin : bracket.singleMin;
     const max = filing === "joint" ? bracket.jointMax : bracket.singleMax;
     if (bracket.id === "base") {
@@ -301,7 +303,7 @@ export function lookupIrmaa(
     if (income > min && (underTopCliff ? income < max : income <= max)) return bracket;
   }
 
-  return IRMAA_BRACKETS_2026[IRMAA_BRACKETS_2026.length - 1];
+  return IRMAA_BRACKETS_2027[IRMAA_BRACKETS_2027.length - 1];
 }
 
 export type PathAnswers = {
@@ -372,7 +374,7 @@ export function scoreCoveragePath(a: PathAnswers): PathResult {
         "Medicare Advantage plans are private plans that provide Part A and Part B benefits. They usually use a network, may require a referral or prior authorization, and set what you pay for covered services, including a yearly maximum. Drug coverage is often in the same plan. Whether a doctor is in the network depends on the plan and your county.",
       nextSteps: [
         "Check whether your doctors and prescriptions appear in Medicare.gov’s Plan Finder for your ZIP code.",
-        "You can generally join a Medicare Advantage Plan when you first get Medicare (your Initial Enrollment Period), during Open Enrollment from October 15 to December 7, or during a Special Enrollment Period.",
+        "You can generally join a Medicare Advantage Plan when you first get Medicare (your Initial Enrollment Period), during the Annual Enrollment Period (October 15 to December 7), or during a Special Enrollment Period.",
       ],
       ...scores,
     };

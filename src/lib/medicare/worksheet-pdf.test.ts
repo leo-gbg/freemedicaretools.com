@@ -119,7 +119,7 @@ describe("renderWorksheetPdf", () => {
     assert.equal(text.includes("Nothing you typed was sent to or stored by the site."), false);
     assert.equal(
       WORKSHEET_CONSENT_TEXT,
-      "By clicking Send to agent, I agree that Leo Adaoag, a licensed insurance agent, may use what I share to compare Medicare plans for me, and may contact me about that by the email or phone number I gave. This is not an enrollment, and I don't have to buy anything.",
+      "By clicking Send to agent, I agree that Leo Adaoag, a licensed insurance agent, may use what I share to compare Medicare plans for me and may contact me about that by phone call or email at the phone number and email I gave. Consent is not required to purchase. This is not an enrollment. Before we discuss Medicare Advantage or Part D plans, we will ask you to complete a Scope of Appointment. For official information and to compare all plans in your area, visit Medicare.gov or call 1-800-MEDICARE (TTY 1-877-486-2048).",
     );
     assert.ok(text.includes("Generic OK"));
     assert.ok(text.includes("Brand only"));
@@ -148,11 +148,14 @@ describe("renderWorksheetPdf", () => {
 
   it("keeps the print-page privacy note and does not add the TPMO disclaimer there", () => {
     const source = readFileSync(new URL("../../components/tools/client-worksheet-print.tsx", import.meta.url), "utf8");
+    const email = readFileSync(new URL("./worksheet-email.ts", import.meta.url), "utf8");
     const sheet = readFileSync(new URL("./worksheet-sheet.ts", import.meta.url), "utf8");
     assert.ok(sheet.includes(PRINT_RETENTION));
     assert.ok(source.includes("worksheetFooter"));
-    assert.ok(source.includes("a licensed insurance agent, at"));
+    assert.ok(source.includes("WORKSHEET_SEND_DIALOG_TEXT"));
+    assert.ok(email.includes("a licensed insurance agent, at"));
     assert.equal(source.includes("Guardian Benefits Group"), false);
+    assert.equal(source.includes("automated"), false);
     assert.ok(source.includes("Send to agent"));
     assert.ok(source.includes("Before you send"));
     assert.equal(source.includes(">Before you send:</strong>"), false);

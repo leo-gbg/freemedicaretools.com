@@ -5,6 +5,7 @@
  * Do not log return values from this module; they contain the worksheet.
  */
 
+import { hasTenDigitPhone } from "../format";
 import { BRAND } from "../brand";
 import { OFFICIAL_SOURCE_SENTENCE } from "./official";
 import {
@@ -26,9 +27,17 @@ export const WORKSHEET_EMAIL_DISCLOSURE = [
   OFFICIAL_SOURCE_SENTENCE,
 ] as const;
 
-export const WORKSHEET_CONSENT_VERSION = "fmt-worksheet-consent-v2";
+/**
+ * New sends use v3. Emails already stored under v1 or v2 stay as they were sent.
+ * This check does not reopen those records.
+ */
+export const WORKSHEET_CONSENT_VERSION = "fmt-worksheet-consent-v3";
 export const WORKSHEET_CONSENT_TEXT =
-  "By clicking Send to agent, I agree that Leo Adaoag, a licensed insurance agent, may use what I share to compare Medicare plans for me, and may contact me about that by the email or phone number I gave. This is not an enrollment, and I don't have to buy anything.";
+  "By clicking Send to agent, I agree that Leo Adaoag, a licensed insurance agent, may use what I share to compare Medicare plans for me and may contact me about that by phone call or email at the phone number and email I gave. Consent is not required to purchase. This is not an enrollment. Before we discuss Medicare Advantage or Part D plans, we will ask you to complete a Scope of Appointment. For official information and to compare all plans in your area, visit Medicare.gov or call 1-800-MEDICARE (TTY 1-877-486-2048).";
+export const WORKSHEET_SMS_CONSENT_TEXT =
+  "Text me too (optional). Leo Adaoag may text me at the number I gave about this request. Message and data rates may apply. Message frequency varies. Reply STOP to opt out, HELP for help. Consent is not required to purchase.";
+export const WORKSHEET_SEND_DIALOG_TEXT =
+  "Send to agent emails everything on this worksheet (your contact details, date of birth, Medicare number (MBI) or Medicaid ID if you entered one, coverage answers, prescriptions, doctors, and notes) to Leo Adaoag, a licensed insurance agent, at agent@freemedicaretools.com. It travels by regular email, with a PDF copy attached. If you'd rather not send your Medicare number by email, leave that box blank and Leo can ask for it by phone. Don't include your Social Security number or bank or card details. Sending is optional. You can call 702-627-2605 (TTY 711) instead.";
 
 export const WorksheetEmailMessage = {
   sent: "Sent to Leo Adaoag. The site did not keep a copy. Leo may contact you by the phone or email you gave.",
@@ -36,7 +45,7 @@ export const WorksheetEmailMessage = {
   invalid: "Add your full name and a phone number, then try again.",
   tooLong: "Please shorten the worksheet and try again.",
   sensitive:
-    "Remove any Medicare number or Social Security number, then try again. We don't collect those.",
+    "Please remove any Social Security number. If you typed a Medicare number in another box, move it to the Medicare number (MBI) field. Then try again.",
   rate: "Too many send attempts. Please wait a few minutes and try again.",
   unavailable:
     "We can't send email from this website right now. Nothing was sent. Use Print / Save as PDF instead.",
@@ -138,7 +147,7 @@ export function parseWorksheet(input: unknown): WorksheetParseResult {
   }
 
   if (data.email && !isEmail(data.email)) return { ok: false, error: "invalid" };
-  if (!data.firstName || !data.lastName || phoneDigits(data.phone).length < 10) {
+  if (!data.firstName || !data.lastName || !hasTenDigitPhone(data.phone)) {
     return { ok: false, error: "invalid" };
   }
 
@@ -209,17 +218,38 @@ export function hasWorksheetConsent(payload: object): boolean {
   return record.consent === true && record.consentVersion === WORKSHEET_CONSENT_VERSION;
 }
 
-/** Server receipt time, ISO-8601 UTC. The label line is the consent record. */
-export function consentRecordLines(consentAt: string): string[] {
-  return [
-    `Consent: ${WORKSHEET_CONSENT_VERSION}, given when the visitor clicked Send to agent; request received at ${consentAt}.`,
-    `Consent text: "${WORKSHEET_CONSENT_TEXT}" Email and phone are not verified.`,
-    "This worksheet is not a Scope of Appointment. Complete an SOA before discussing specific Medicare Advantage or Part D plans.",
-  ];
+/** Optional text opt-in. Only a boolean true counts. */
+export function hasWorksheetSmsConsent(payload: object): boolean {
+  return (payload as { smsConsent?: unknown }).smsConsent === true;
 }
 
-export function worksheetEmailText(data: ClientWorksheet, env: MailEnv, consentAt: string): string {
-  const lines = [...consentRecordLines(consentAt), ""];
+/** Server receipt time, ISO-8601 UTC. The label line is the consent record. */
+export function consentRecordLines(consentAt: string, smsConsent: boolean): string[] {
+  const lines = [
+    `Consent: ${WORKSHEET_CONSENT_VERSION}, given when the visitor clicked Send to agent; request received at ${consentAt}.`,
+    `Consent text: "${WORKSHEET_CONSENT_TEXT}" Email and phone are not verified.`,
+  ];
+  if (smsConsent) {
+    lines.push(
+      `Text consent: ${WORKSHEET_CONSENT_VERSION} optional checkbox checked.`,
+      `Text consent text: "${WORKSHEET_SMS_CONSENT_TEXT}"`,
+    );
+  } else {
+    lines.push("Text consent: not given.");
+  }
+  lines.push(
+    "This worksheet is not a Scope of Appointment. Complete an SOA before discussing specific Medicare Advantage or Part D plans.",
+  );
+  return lines;
+}
+
+export function worksheetEmailText(
+  data: ClientWorksheet,
+  env: MailEnv,
+  consentAt: string,
+  smsConsent = false,
+): string {
+  const lines = [...consentRecordLines(consentAt, smsConsent), ""];
   if ((env.WORKSHEET_EMAIL_TO ?? "").trim() && previewOverrideAllowed(env)) {
     lines.push(
       "Test delivery. This message was sent to the test inbox configured for this environment, not the production agent address.",
@@ -310,10 +340,6 @@ function providerHasContent(row: WorksheetProvider): boolean {
   return Boolean(
     row.name.trim() || row.practice.trim() || row.specialistType.trim() || row.address.trim() || row.mustKeep !== null,
   );
-}
-
-function phoneDigits(value: string): string {
-  return value.replace(/\D/g, "");
 }
 
 function cleanText(value: string, singleLine: boolean): string {
