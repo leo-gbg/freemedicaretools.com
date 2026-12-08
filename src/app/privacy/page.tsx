@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 /** Last published date. Leo confirms the actual publish date at merge. */
-const EFFECTIVE_DATE = "December 7, 2026";
+const EFFECTIVE_DATE = "December 8, 2026";
 
 export default function PrivacyPage() {
   return (
