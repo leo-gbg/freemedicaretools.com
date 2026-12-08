@@ -133,7 +133,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     category: "parts-plans",
     short:
       "Another name for Medicare Advantage—private plans that provide Part A and Part B benefits, usually through a network.",
-    long: "Part C is Medicare Advantage. These are private plans contract with Medicare that must cover Part A and Part B benefits. They usually use a network and may require referrals or prior authorization. Drug coverage may be included. Plan-specific benefits and costs are on Medicare.gov’s Plan Finder.",
+    long: "Part C is Medicare Advantage. These are private plans that contract with Medicare and must cover Part A and Part B benefits. They usually use a network and may require referrals or prior authorization. Drug coverage may be included. Plan-specific benefits and costs are on Medicare.gov’s Plan Finder.",
     alsoCalled: ["Medicare Advantage", "MA"],
     relatedTool: { href: "/tools/path-quiz", label: "Coverage Path Quiz" },
   },

@@ -1,13 +1,17 @@
 /**
  * Licensed-state list. Edit this one string when the owner decides on Idaho.
- * Do not publish a count of states.
+ * Do not publish a count of states. Hawaii is health only.
  *
- * Allowed today (Dec 8, 2026 compliance review), with the Idaho caveat.
- * If Idaho comes off the sites, replace this with:
- * "Licensed in NV, CA, TX, HI, UT"
+ * Short form for the footer, meta description, and other list displays.
+ * If Idaho comes off, replace this with:
+ * "Licensed in NV, CA, TX, HI (health), UT"
  */
 export const LICENSED_STATES =
-  "Licensed in NV, CA, TX, HI, UT and ID (ID licensed to Leopoldo Adaoag)";
+  "Licensed in NV, CA, TX, HI (health), UT, ID (ID licensed to Leopoldo Adaoag)";
+
+/** Sentence form. Hawaii is named as health insurance, not life insurance. */
+export const LICENSED_STATES_SENTENCE =
+  "Licensed in NV, CA, TX, UT and ID. In Hawaii, licensed for health insurance (including Medicare plans), not life insurance.";
 
 /** Footer line under "Powered by". The state list is LICENSED_STATES. */
 export const BROKERAGE_FOOTER_LINE = `Guardian Benefits Group, an independent insurance brokerage · Leo Adaoag, MBA, RSSA®, licensed insurance agent · NPN 21173691 · ${LICENSED_STATES} · 702-627-2605 (TTY 711)`;
