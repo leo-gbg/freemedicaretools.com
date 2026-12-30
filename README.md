@@ -19,7 +19,7 @@ Educational Medicare navigation tools. Each tool answers one question in the bro
 | Still Working Past 65? | `/tools/working-past-65` | Checks whether delaying Part B may be OK, so confirm with your HR or benefits office |
 | AEP Annual Review Checklist | `/tools/aep-checklist` | October 15–December 7 review list |
 
-Also: `/glossary`, `/research`, `/privacy`, `/terms`.
+Also: `/glossary`, `/resources`, `/research`, `/privacy`, `/terms`.
 
 ## How data is kept
 
