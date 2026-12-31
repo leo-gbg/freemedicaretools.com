@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ConsultCta } from "@/components/consult-cta";
 import { DeadlineCard } from "@/components/deadline-card";
@@ -106,53 +107,63 @@ export default function HomePage() {
 
       <section id="who" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-6 sm:px-6">
         <div className="rounded-[24px] border border-[var(--brand-line)] bg-white px-6 py-10 sm:px-10 sm:py-12">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-sm font-medium tracking-[0.14em] text-[var(--brand-teal-deep)] uppercase">
-              Who built these tools
-            </p>
-            <figure className="mt-6">
-              <span
-                aria-hidden
-                className="block h-12 font-[family-name:var(--font-display)] text-[6rem] leading-[0.9] text-[var(--brand-amber)] select-none sm:h-14 sm:text-[7rem]"
-              >
-                &ldquo;
-              </span>
-              <blockquote className="font-[family-name:var(--font-display)] text-[1.75rem] leading-snug text-balance text-[var(--brand-ink)] italic sm:text-[2.5rem] sm:leading-[1.2]">
-                <p>
-                  Medicare shouldn&apos;t take a meeting to understand. Start with the tools, and
-                  reach out if you want help with the next step.
-                </p>
-              </blockquote>
-              <figcaption className="mt-6 text-base text-[var(--brand-ink-soft)]">
+          <div className="flex flex-col gap-8 md:flex-row md:items-center md:gap-10">
+            <Image
+              src="/brand/leo-adaoag-headshot.webp"
+              alt="Leo Adaoag, MBA, RSSA®, Founder and licensed insurance agent at Guardian Benefits Group"
+              width={648}
+              height={864}
+              sizes="(max-width: 767px) 176px, 208px"
+              className="mx-auto h-auto w-44 shrink-0 rounded-[20px] object-contain md:mx-0 md:w-52"
+            />
+            <div className="min-w-0 flex-1 text-left">
+              <p className="text-sm font-medium tracking-[0.14em] text-[var(--brand-teal-deep)] uppercase">
+                Who built these tools
+              </p>
+              <figure className="mt-6">
                 <span
                   aria-hidden
-                  className="mx-auto mb-4 block h-px w-12 bg-[var(--brand-amber)]"
-                />
-                <span className="block font-medium text-[var(--brand-ink)] sm:inline">
-                  Leo Adaoag, MBA, RSSA®, NPN 21173691, 702-627-2605 (TTY 711)
+                  className="block h-12 font-[family-name:var(--font-display)] text-[6rem] leading-[0.9] text-[var(--brand-amber)] select-none sm:h-14 sm:text-[7rem]"
+                >
+                  &ldquo;
                 </span>
-                <span aria-hidden className="hidden sm:inline">
-                  {" · "}
-                </span>
-                <span className="block sm:inline">Licensed insurance agent</span>
-                <span aria-hidden className="hidden sm:inline">
-                  {" · "}
-                </span>
-                <span className="block sm:inline">Guardian Benefits Group</span>
-                <span aria-hidden className="hidden sm:inline">
-                  {" · "}
-                </span>
-                <span className="block sm:inline">{LICENSED_STATES}</span>
-              </figcaption>
-            </figure>
-            <ul className="mt-6 flex flex-wrap justify-center gap-2">
-              <li className="rounded-full bg-[var(--brand-teal-tint)] px-3 py-2 text-sm text-[var(--brand-teal-deep)]">
-                Educational only, no plan sign-ups on this site
-              </li>
-              <li className="rounded-full bg-[var(--brand-amber-tint)] px-3 py-2 text-sm text-[var(--brand-amber-text)]">
-                No account, no email needed.
-              </li>
-            </ul>
+                <blockquote className="font-[family-name:var(--font-display)] text-[1.75rem] leading-snug text-balance text-[var(--brand-ink)] italic sm:text-[2.5rem] sm:leading-[1.2]">
+                  <p>
+                    Medicare shouldn&apos;t take a meeting to understand. Start with the tools, and
+                    reach out if you want help with the next step.
+                  </p>
+                </blockquote>
+                <figcaption className="mt-6 text-base text-[var(--brand-ink-soft)]">
+                  <span
+                    aria-hidden
+                    className="mb-4 block h-px w-12 bg-[var(--brand-amber)]"
+                  />
+                  <span className="block font-medium text-[var(--brand-ink)] sm:inline">
+                    Leo Adaoag, MBA, RSSA®, NPN 21173691, 702-627-2605 (TTY 711)
+                  </span>
+                  <span aria-hidden className="hidden sm:inline">
+                    {" · "}
+                  </span>
+                  <span className="block sm:inline">Licensed insurance agent</span>
+                  <span aria-hidden className="hidden sm:inline">
+                    {" · "}
+                  </span>
+                  <span className="block sm:inline">Guardian Benefits Group</span>
+                  <span aria-hidden className="hidden sm:inline">
+                    {" · "}
+                  </span>
+                  <span className="block sm:inline">{LICENSED_STATES}</span>
+                </figcaption>
+              </figure>
+              <ul className="mt-6 flex flex-wrap justify-start gap-2">
+                <li className="rounded-full bg-[var(--brand-teal-tint)] px-3 py-2 text-sm text-[var(--brand-teal-deep)]">
+                  Educational only, no plan sign-ups on this site
+                </li>
+                <li className="rounded-full bg-[var(--brand-amber-tint)] px-3 py-2 text-sm text-[var(--brand-amber-text)]">
+                  No account, no email needed.
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>
