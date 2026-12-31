@@ -110,7 +110,7 @@ export default function HomePage() {
           <div className="flex flex-col gap-8 md:flex-row md:items-center md:gap-10">
             <Image
               src="/brand/leo-adaoag-headshot.webp"
-              alt="Leo Adaoag, MBA, RSSA®, Founder and licensed insurance broker at Guardian Benefits Group"
+              alt="Leo Adaoag, MBA, RSSA®, Founder and licensed insurance agent at Guardian Benefits Group"
               width={648}
               height={864}
               sizes="(max-width: 767px) 176px, 208px"

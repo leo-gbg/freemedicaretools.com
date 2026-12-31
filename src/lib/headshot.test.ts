@@ -7,7 +7,7 @@ const ROOT = process.cwd();
 const HEADSHOT = path.join(ROOT, "public/brand/leo-adaoag-headshot.webp");
 const HOME = path.join(ROOT, "src/app/page.tsx");
 const ALT =
-  "Leo Adaoag, MBA, RSSA®, Founder and licensed insurance broker at Guardian Benefits Group";
+  "Leo Adaoag, MBA, RSSA®, Founder and licensed insurance agent at Guardian Benefits Group";
 
 describe("Leo headshot", () => {
   it("ships a 3:4 WebP under 80 KB", () => {
