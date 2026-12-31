@@ -10,7 +10,7 @@ const isDev = process.env.NODE_ENV !== "production";
 /**
  * Short paths that do not match a real route.
  * Each path is also registered with a trailing slash.
- * Real pages: /, /tools, /classes, /classes/slides, /glossary, /research,
+ * Real pages: /, /tools, /classes, /classes/slides, /glossary, /resources, /research,
  * /privacy, /terms, /tools/<slug>, and the two print routes.
  * /classes/slides is unlisted. /slides is only a short link to it.
  */

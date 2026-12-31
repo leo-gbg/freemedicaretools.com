@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/tools", label: "Tools" },
   { href: "/classes", label: "Classes" },
   { href: "/glossary", label: "Glossary" },
+  { href: "/resources", label: "Resources" },
   { href: "/#who", label: "Who we are" },
 ];
 
@@ -39,7 +40,7 @@ export function SiteHeader() {
             </Link>
           ))}
           <a href={mailto} className={btnAmber}>
-            Request a free consult
+            Book a free consult
           </a>
         </nav>
 
@@ -82,7 +83,7 @@ export function SiteHeader() {
             ))}
             <li className="pt-2">
               <a href={mailto} className={`${btnAmber} w-full`}>
-                Request a free consult
+                Book a free consult
               </a>
             </li>
           </ul>
@@ -122,6 +123,14 @@ export function SiteFooter() {
                   className="inline-flex min-h-12 items-center font-medium text-[var(--brand-ink)] underline-offset-4 hover:text-[var(--brand-teal-deep)] hover:underline"
                 >
                   Classes
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/resources"
+                  className="inline-flex min-h-12 items-center font-medium text-[var(--brand-ink)] underline-offset-4 hover:text-[var(--brand-teal-deep)] hover:underline"
+                >
+                  Resources
                 </Link>
               </li>
               <li>
