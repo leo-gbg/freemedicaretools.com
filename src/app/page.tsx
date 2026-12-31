@@ -107,7 +107,7 @@ export default function HomePage() {
 
       <section id="who" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-6 sm:px-6">
         <div className="rounded-[24px] border border-[var(--brand-line)] bg-white px-6 py-10 sm:px-10 sm:py-12">
-          <div className="flex flex-col gap-8 md:flex-row md:items-start md:gap-10">
+          <div className="flex flex-col gap-8 md:flex-row md:items-center md:gap-10">
             <Image
               src="/brand/leo-adaoag-headshot.webp"
               alt="Leo Adaoag, MBA, RSSA®, Founder and licensed insurance broker at Guardian Benefits Group"
