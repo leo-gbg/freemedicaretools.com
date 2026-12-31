@@ -79,6 +79,26 @@ describe("Medicare.gov resources copy", () => {
     );
   });
 
+  it("embeds the enrollment infographic after the enrollment items", () => {
+    assert.match(PAGE_SOURCE, /\/brand\/how-to-enroll-in-medicare\.webp/);
+    assert.match(
+      PAGE_SOURCE,
+      /How to enroll in Medicare: 7 steps from your first enrollment window to free help\./,
+    );
+    assert.match(PAGE_SOURCE, /\/downloads\/how-to-enroll-in-medicare\.pdf/);
+    assert.match(PAGE_SOURCE, /Download the printable version \(PDF\)/);
+    assert.match(PAGE_SOURCE, /from "next\/image"/);
+    const pdf = readFileSync(
+      path.join(process.cwd(), "public/downloads/how-to-enroll-in-medicare.pdf"),
+    );
+    assert.equal(pdf.subarray(0, 5).toString("utf8"), "%PDF-");
+    const image = readFileSync(
+      path.join(process.cwd(), "public/brand/how-to-enroll-in-medicare.webp"),
+    );
+    assert.equal(image.subarray(0, 4).toString("ascii"), "RIFF");
+    assert.equal(image.subarray(8, 12).toString("ascii"), "WEBP");
+  });
+
   it("uses the site TPMO disclaimer and drops editor markers from the page", () => {
     assert.match(PAGE_SOURCE, /TPMO_TEXT/);
     assert.doesNotMatch(PAGE_SOURCE, /\[Web: verify by hand\]/);
