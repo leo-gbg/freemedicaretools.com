@@ -35,6 +35,18 @@ export default function ResourcesPage() {
                 </a>
               </h2>
               <p className="mt-3 text-lg leading-relaxed text-[var(--brand-ink)]">{resource.intro}</p>
+              {resource.agentHelp ? (
+                <p className="mt-3 text-lg leading-relaxed text-[var(--brand-ink)]">
+                  {PAGE.counselingAgentLead}
+                  <a
+                    href={PAGE.counselingAgentPhoneHref}
+                    className="font-medium text-[var(--brand-teal-deep)] underline underline-offset-4"
+                  >
+                    {PAGE.counselingAgentPhoneDisplay}
+                  </a>
+                  {PAGE.counselingAgentTail}
+                </p>
+              ) : null}
             </article>
           </li>
         ))}

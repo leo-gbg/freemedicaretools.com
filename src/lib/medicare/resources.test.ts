@@ -31,27 +31,52 @@ describe("Medicare.gov resources copy", () => {
     );
   });
 
-  it("lists the nine official resources with the approved intros", () => {
-    assert.equal(MEDICARE_GOV_RESOURCES.length, 9);
+  it("lists the remaining official resources in the enrollment order", () => {
+    assert.equal(MEDICARE_GOV_RESOURCES.length, 8);
     assert.deepEqual(
       MEDICARE_GOV_RESOURCES.map((resource) => resource.href),
       [
+        "https://www.medicare.gov/basics/get-started-with-medicare",
         "https://www.medicare.gov/medicare-and-you",
-        "https://www.medicare.gov/account/login/help",
+        "https://www.medicare.gov/basics/get-started-with-medicare/sign-up/when-can-i-sign-up-for-medicare",
         "https://www.ssa.gov/medicare/sign-up",
-        "https://www.medicare.gov/plan-compare/",
+        "https://www.medicare.gov/account/login/help",
         "https://www.medicare.gov/coverage",
         "https://www.medicare.gov/eligibilitypremiumcalc",
         "https://www.medicare.gov/talk-to-someone",
-        "https://www.medicare.gov/basics/get-started-with-medicare",
-        "https://www.medicare.gov/basics/get-started-with-medicare/sign-up/when-can-i-sign-up-for-medicare",
       ],
+    );
+    assert.equal(
+      MEDICARE_GOV_RESOURCES.some((resource) => resource.href.includes("plan-compare")),
+      false,
     );
     for (const resource of MEDICARE_GOV_RESOURCES) {
       const host = new URL(resource.href).host;
       assert.ok(ALLOWED_HOSTS.has(host), resource.href);
       assert.ok(resource.intro.length > 40);
     }
+  });
+
+  it("adds the counseling agent line with a tel link and keeps the SHIP intro", () => {
+    const counseling = MEDICARE_GOV_RESOURCES.find(
+      (resource) => resource.title === "Free Medicare counseling",
+    );
+    assert.ok(counseling);
+    assert.equal(counseling.agentHelp, true);
+    assert.equal(
+      counseling.intro,
+      "Find your State Health Insurance Assistance Program (SHIP), which offers free, personalized help with Medicare questions. This page also explains how to contact Medicare and Social Security.",
+    );
+    assert.equal(
+      `${MEDICARE_GOV_RESOURCES_PAGE.counselingAgentLead}${MEDICARE_GOV_RESOURCES_PAGE.counselingAgentPhoneDisplay}${MEDICARE_GOV_RESOURCES_PAGE.counselingAgentTail}`,
+      "Leo Adaoag, licensed agent: help comparing your options at no cost to you, 702-627-2605 (TTY 711).",
+    );
+    assert.equal(MEDICARE_GOV_RESOURCES_PAGE.counselingAgentPhoneHref, "tel:+17026272605");
+    assert.match(PAGE_SOURCE, /tel:\+17026272605|counselingAgentPhoneHref/);
+    assert.doesNotMatch(
+      `${counseling.intro} ${MEDICARE_GOV_RESOURCES_PAGE.counselingAgentLead}`,
+      /unbiased|neutral|official/i,
+    );
   });
 
   it("uses the site TPMO disclaimer and drops editor markers from the page", () => {
