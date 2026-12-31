@@ -53,10 +53,10 @@
     "zod": "^4.6.6",
     "cross-spawn": "7.1.2",
     "@ts-morph/common": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.31"
     },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.31"
     }
   }
 }
