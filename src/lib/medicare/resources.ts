@@ -18,7 +18,8 @@ export const MEDICARE_GOV_RESOURCES_PAGE = {
   disclaimerHeading: "Disclaimer",
   notAffiliated:
     "These links go to official government websites. freemedicaretools.com is not affiliated with or endorsed by Medicare, the Centers for Medicare & Medicaid Services (CMS), the Social Security Administration (SSA) or any government agency.",
-  counselingAgentLead: "Leo Adaoag, licensed agent: help comparing your options at no cost to you, ",
+  counselingAgentLead:
+    "Leo Adaoag, licensed insurance agent: help comparing the Medicare plans he represents, at no cost to you. He is paid by insurance companies, not by you. ",
   counselingAgentPhoneDisplay: "702-627-2605",
   counselingAgentPhoneHref: "tel:+17026272605",
   counselingAgentTail: " (TTY 711).",

@@ -69,7 +69,7 @@ describe("Medicare.gov resources copy", () => {
     );
     assert.equal(
       `${MEDICARE_GOV_RESOURCES_PAGE.counselingAgentLead}${MEDICARE_GOV_RESOURCES_PAGE.counselingAgentPhoneDisplay}${MEDICARE_GOV_RESOURCES_PAGE.counselingAgentTail}`,
-      "Leo Adaoag, licensed agent: help comparing your options at no cost to you, 702-627-2605 (TTY 711).",
+      "Leo Adaoag, licensed insurance agent: help comparing the Medicare plans he represents, at no cost to you. He is paid by insurance companies, not by you. 702-627-2605 (TTY 711).",
     );
     assert.equal(MEDICARE_GOV_RESOURCES_PAGE.counselingAgentPhoneHref, "tel:+17026272605");
     assert.match(PAGE_SOURCE, /tel:\+17026272605|counselingAgentPhoneHref/);
